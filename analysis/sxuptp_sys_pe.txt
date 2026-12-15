@@ -1,0 +1,19 @@
+=== /home/hatch/workspace/wn-g300tvgr/extracted/wng300tvgr_tm102/Driver/SXUPTP/WinVista/Sxuptp.sys
+machine=0x014c imagebase=0x10000 entry=0x3d105
+  sec .text    va=0x001000 vsz=0x02790a raw=0x000400 rsz=0x027a00
+  sec .rdata   va=0x029000 vsz=0x00b0c4 raw=0x027e00 rsz=0x00b200
+  sec .data    va=0x035000 vsz=0x007b20 raw=0x033000 rsz=0x007200
+  sec INIT     va=0x03d000 vsz=0x000b46 raw=0x03a200 rsz=0x000c00
+  sec .rsrc    va=0x03e000 vsz=0x000360 raw=0x03ae00 rsz=0x000400
+  sec .reloc   va=0x03f000 vsz=0x0039de raw=0x03b200 rsz=0x003a00
+  IMPORTS:
+    ntoskrnl.exe: memcpy, DbgPrint, KeQueryInterruptTime, _aulldiv, KeSetEvent, IoGetDeviceProperty, IofCompleteRequest, IoReleaseCancelSpinLock, InterlockedExchange, IoAcquireCancelSpinLock, IoDeleteSymbolicLink, KeClearEvent, InterlockedIncrement, InterlockedDecrement, PsTerminateSystemThread, IoInvalidateDeviceRelations, IofCallDriver, IoFreeIrp, KeWaitForSingleObject, IoBuildDeviceIoControlRequest, IoAllocateIrp, KeInitializeEvent, RtlCopyUnicodeString, InitSafeBootMode, RtlFreeUnicodeString, IoRegisterDeviceInterface, IoRegisterShutdownNotification, IoAttachDeviceToDeviceStack, IoDeleteDevice, IoCreateSymbolicLink, IoCreateDevice, IoSetDeviceInterfaceState, ExFreePoolWithTag, KeLeaveCriticalRegion, KeEnterCriticalRegion, ObfReferenceObject, ZwCreateKey, PoCallDriver, PoStartNextPowerIrp, PoSetPowerState, swprintf, IoBuildSynchronousFsdRequest, IoGetAttachedDeviceReference, memmove, ExfInterlockedInsertTailList, KeQuerySystemTime, IoFreeMdl, MmUnlockPages, MmProbeAndLockPages, IoAllocateMdl, IoCancelIrp, KeSetPriorityThread, KeQueryPriorityThread, KeGetCurrentThread, ObReferenceObjectByHandle, RtlAnsiStringToUnicodeString, IoIsWdmVersionAvailable, MmMapLockedPagesSpecifyCache, _allmul, IoSetCompletionRoutineEx, _wcsicmp, ZwSetValueKey, ZwDeleteValueKey, _wcsnicmp, ZwOpenKey, RtlUnicodeStringToInteger, ZwEnumerateKey, RtlWriteRegistryValue, IoOpenDeviceRegistryKey, RtlCreateRegistryKey, KeTickCount, KeBugCheckEx, RtlUnwind, ExAllocatePoolWithTag, ZwEnumerateValueKey, ZwQueryValueKey, RtlEqualUnicodeString, RtlCompareMemory, KeDelayExecutionThread, ExFreePool, ZwClose, ObfDereferenceObject, RtlInitUnicodeString, memset, KeInitializeSpinLock, IoDetachDevice, PsCreateSystemThread, memchr, strcmp
+    HAL.dll: KfRaiseIrql, KfAcquireSpinLock, ExReleaseFastMutex, KeGetCurrentIrql, KfReleaseSpinLock, KfLowerIrql, ExAcquireFastMutex
+    WMILIB.SYS: WmiSystemControl
+    NETIO.SYS: WskCaptureProviderNPI, WskDeregister, WskRegister
+  PAT 19540/0x4C54 u16le: 6 hits at file offsets ['0x4d5', '0x10b58', '0x31ebb', '0x31f84', '0x31fb0', '0x33000']
+  PAT 19540/0x4C54 u16be: 2 hits at file offsets ['0x1e356', '0x3147e']
+  PAT 19540/0x4C54 u32le: 2 hits at file offsets ['0x4d5', '0x10b58']
+  PAT 19541/0x4C55 u16le: 1 hits at file offsets ['0x2ef7a']
+  PAT 19541/0x4C55 u16be: 1 hits at file offsets ['0x11806']
+  PAT 19542 u16le: 1 hits at file offsets ['0xe674']

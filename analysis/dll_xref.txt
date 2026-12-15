@@ -1,0 +1,305 @@
+0x10001005: call dword ptr [0x1000d0f8]  -> KERNEL32.dll!EnterCriticalSection
+0x10001015: call dword ptr [0x1000d0f0]  -> KERNEL32.dll!LeaveCriticalSection
+0x10001044: call dword ptr [0x1000d0e0]  -> KERNEL32.dll!InitializeCriticalSection
+0x1000105e: call dword ptr [0x1000d0e4]  -> KERNEL32.dll!CreateFileA
+0x10001080: call dword ptr [0x1000d0e8]  -> KERNEL32.dll!DeleteCriticalSection
+0x10001090: call dword ptr [0x1000d0ec]  -> KERNEL32.dll!CloseHandle
+0x10001227: call dword ptr [0x1000d004]  -> KERNEL32.dll!CreateEventA
+0x10001247: call dword ptr [0x1000d000]  -> KERNEL32.dll!CreateThread
+0x10001256: call dword ptr [0x1000d070]  -> KERNEL32.dll!SetEvent
+0x10001271: call dword ptr [0x1000d070]  -> KERNEL32.dll!SetEvent
+0x100012ae: call dword ptr [0x1000d014]  -> KERNEL32.dll!ExitThread
+0x100012de: call dword ptr [0x1000d010]  -> KERNEL32.dll!WaitForSingleObject
+0x1000136f: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x10001396: call dword ptr [0x1000d008]  -> KERNEL32.dll!DeviceIoControl
+0x100013bc: call dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x1000141c: mov esi, dword ptr [0x1000d0ec]  -> KERNEL32.dll!CloseHandle
+0x10001449: call dword ptr [0x1000d014]  -> KERNEL32.dll!ExitThread
+0x1000146c: mov edi, dword ptr [0x1000d01c]  -> KERNEL32.dll!Sleep
+0x10001481: call dword ptr [0x1000d070]  -> KERNEL32.dll!SetEvent
+0x10001491: mov ebx, dword ptr [0x1000d018]  -> KERNEL32.dll!GetExitCodeThread
+0x100014b8: mov edi, dword ptr [0x1000d0ec]  -> KERNEL32.dll!CloseHandle
+0x10001530: call dword ptr [0x1000d070]  -> KERNEL32.dll!SetEvent
+0x1000164e: call dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x10001724: call dword ptr [0x1000d144]  -> USER32.dll!LoadCursorA
+0x10001743: call dword ptr [0x1000d140]  -> USER32.dll!RegisterClassA
+0x100017b4: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x100017ea: call dword ptr [0x1000d15c]  -> USER32.dll!KillTimer
+0x10001807: call dword ptr [0x1000d158]  -> USER32.dll!DestroyWindow
+0x10001830: call dword ptr [0x1000d15c]  -> USER32.dll!KillTimer
+0x1000183c: call dword ptr [0x1000d158]  -> USER32.dll!DestroyWindow
+0x1000185c: call dword ptr [0x1000d154]  -> USER32.dll!SetWindowLongA
+0x10001864: call dword ptr [0x1000d150]  -> USER32.dll!PostQuitMessage
+0x1000188c: call dword ptr [0x1000d154]  -> USER32.dll!SetWindowLongA
+0x1000189c: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x100018ba: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10001928: call dword ptr [0x1000d15c]  -> USER32.dll!KillTimer
+0x10001934: call dword ptr [0x1000d158]  -> USER32.dll!DestroyWindow
+0x10001983: call dword ptr [0x1000d148]  -> USER32.dll!DefWindowProcA
+0x1000199f: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x100019cc: call dword ptr [0x1000d15c]  -> USER32.dll!KillTimer
+0x100019e4: call dword ptr [0x1000d158]  -> USER32.dll!DestroyWindow
+0x10001a02: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10001a2e: call dword ptr [0x1000d15c]  -> USER32.dll!KillTimer
+0x10001a43: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10001a98: call dword ptr [0x1000d158]  -> USER32.dll!DestroyWindow
+0x10001b21: call dword ptr [0x1000d164]  -> USER32.dll!SetTimer
+0x10001b3d: call dword ptr [0x1000d164]  -> USER32.dll!SetTimer
+0x10001c16: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x10001c55: push 0x4c54  IMM=19540
+0x10001cb8: call dword ptr [0x1000d164]  -> USER32.dll!SetTimer
+0x10001d2c: call dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x10001d46: call dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x10001d9c: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x10001df5: push 0x4c54  IMM=19540
+0x10001e5c: call dword ptr [0x1000d164]  -> USER32.dll!SetTimer
+0x10001ede: push 0x4c54  IMM=19540
+0x10001f90: call dword ptr [0x1000d168]  -> USER32.dll!UnregisterClassA
+0x10001fff: call dword ptr [0x1000d024]  -> KERNEL32.dll!LocalAlloc
+0x10002033: mov word ptr [esp + 0x290], 0x4c54  IMM=19540
+0x1000209c: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x100020b5: call dword ptr [0x1000d020]  -> KERNEL32.dll!LocalFree
+0x10002101: call dword ptr [0x1000d024]  -> KERNEL32.dll!LocalAlloc
+0x10002127: mov word ptr [esp + 0x27c], 0x4c54  IMM=19540
+0x10002157: call dword ptr [0x1000d020]  -> KERNEL32.dll!LocalFree
+0x10002187: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x1000218e: call dword ptr [0x1000d020]  -> KERNEL32.dll!LocalFree
+0x1000221b: push 0x4c54  IMM=19540
+0x1000226c: mov ebp, dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x10002313: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x1000239e: push 0x4c54  IMM=19540
+0x1000240b: mov ebx, dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x10002421: push 0x4c54  IMM=19540
+0x10002494: push 0x4c54  IMM=19540
+0x10002597: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x1000259d: mov edi, dword ptr [0x1000d028]  -> KERNEL32.dll!GetTickCount
+0x100025a5: mov esi, dword ptr [0x1000d008]  -> KERNEL32.dll!DeviceIoControl
+0x100025f2: call dword ptr [0x1000d01c]  -> KERNEL32.dll!Sleep
+0x10002678: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x10002682: mov esi, dword ptr [0x1000d008]  -> KERNEL32.dll!DeviceIoControl
+0x100026e0: mov edi, dword ptr [0x1000d028]  -> KERNEL32.dll!GetTickCount
+0x100026e8: mov ebp, dword ptr [0x1000d01c]  -> KERNEL32.dll!Sleep
+0x1000275a: push 0x4c54  IMM=19540
+0x100027b5: push 0x4c54  IMM=19540
+0x10002806: call dword ptr [0x1000d02c]  -> KERNEL32.dll!lstrlenA
+0x1000287f: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x10002885: mov edi, dword ptr [0x1000d028]  -> KERNEL32.dll!GetTickCount
+0x1000288d: mov esi, dword ptr [0x1000d008]  -> KERNEL32.dll!DeviceIoControl
+0x10002893: mov ebp, dword ptr [0x1000d01c]  -> KERNEL32.dll!Sleep
+0x1000295a: mov edi, dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x10002995: push 0x4c54  IMM=19540
+0x10002a65: push 0x4c55  IMM=19541
+0x10002daa: mov edi, dword ptr [0x1000d028]  -> KERNEL32.dll!GetTickCount
+0x100033a1: push 0x4c54  IMM=19540
+0x100033ff: call dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x1000342d: call dword ptr [0x1000d02c]  -> KERNEL32.dll!lstrlenA
+0x100034c1: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x10003916: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10003932: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10003939: call dword ptr [0x1000d020]  -> KERNEL32.dll!LocalFree
+0x10003944: call dword ptr [0x1000d154]  -> USER32.dll!SetWindowLongA
+0x1000395f: call dword ptr [0x1000d154]  -> USER32.dll!SetWindowLongA
+0x1000396f: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10003983: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x1000399b: call dword ptr [0x1000d004]  -> KERNEL32.dll!CreateEventA
+0x100039bb: call dword ptr [0x1000d000]  -> KERNEL32.dll!CreateThread
+0x100039c7: call dword ptr [0x1000d030]  -> KERNEL32.dll!SetThreadPriority
+0x100039f1: call dword ptr [0x1000d148]  -> USER32.dll!DefWindowProcA
+0x10003a03: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10003a17: call dword ptr [0x1000d158]  -> USER32.dll!DestroyWindow
+0x10003a29: call dword ptr [0x1000d158]  -> USER32.dll!DestroyWindow
+0x10003a8c: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10003a95: mov edi, dword ptr [0x1000d0ec]  -> KERNEL32.dll!CloseHandle
+0x10003aac: call dword ptr [0x1000d014]  -> KERNEL32.dll!ExitThread
+0x10003b63: call dword ptr [0x1000d010]  -> KERNEL32.dll!WaitForSingleObject
+0x10003cc4: call dword ptr [0x1000d070]  -> KERNEL32.dll!SetEvent
+0x10003ccb: mov edi, dword ptr [0x1000d018]  -> KERNEL32.dll!GetExitCodeThread
+0x10003cee: call dword ptr [0x1000d0ec]  -> KERNEL32.dll!CloseHandle
+0x10003d27: mov ebp, dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x10003d48: call dword ptr [0x1000d038]  -> KERNEL32.dll!GetPrivateProfileIntA
+0x10003d6e: mov ebx, dword ptr [0x1000d034]  -> KERNEL32.dll!GetPrivateProfileStringA
+0x10003dbe: mov ebx, dword ptr [0x1000d034]  -> KERNEL32.dll!GetPrivateProfileStringA
+0x10003ddc: call dword ptr [0x1000d038]  -> KERNEL32.dll!GetPrivateProfileIntA
+0x10003e62: call dword ptr [0x1000d038]  -> KERNEL32.dll!GetPrivateProfileIntA
+0x10003eec: call dword ptr [0x1000d038]  -> KERNEL32.dll!GetPrivateProfileIntA
+0x10003f03: mov ebx, dword ptr [0x1000d034]  -> KERNEL32.dll!GetPrivateProfileStringA
+0x10003f50: mov edi, dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x100040d2: call dword ptr [0x1000d000]  -> KERNEL32.dll!CreateThread
+0x10004180: call dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x100041a6: call dword ptr [0x1000d044]  -> KERNEL32.dll!CreateProcessA
+0x100041ae: call dword ptr [0x1000d040]  -> KERNEL32.dll!GetCurrentProcess
+0x100041b5: call dword ptr [0x1000d170]  -> USER32.dll!WaitForInputIdle
+0x100041c3: mov esi, dword ptr [0x1000d010]  -> KERNEL32.dll!WaitForSingleObject
+0x100041c9: mov edi, dword ptr [0x1000d03c]  -> KERNEL32.dll!GetExitCodeProcess
+0x100041fd: mov esi, dword ptr [0x1000d0ec]  -> KERNEL32.dll!CloseHandle
+0x10004228: call dword ptr [0x1000d16c]  -> USER32.dll!SendMessageA
+0x10004230: call dword ptr [0x1000d014]  -> KERNEL32.dll!ExitThread
+0x100042ad: call dword ptr [0x1000d048]  -> KERNEL32.dll!GetLastError
+0x1000431d: call dword ptr [0x1000d144]  -> USER32.dll!LoadCursorA
+0x1000433c: call dword ptr [0x1000d140]  -> USER32.dll!RegisterClassA
+0x100043c9: call dword ptr [0x1000d048]  -> KERNEL32.dll!GetLastError
+0x1000443d: call dword ptr [0x1000d168]  -> USER32.dll!UnregisterClassA
+0x1000455f: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x100045fc: call dword ptr [0x1000d01c]  -> KERNEL32.dll!Sleep
+0x10004644: call dword ptr [0x1000d024]  -> KERNEL32.dll!LocalAlloc
+0x1000468d: call dword ptr [0x1000d13c]  -> USER32.dll!CreateWindowExA
+0x10004786: call dword ptr [0x1000d024]  -> KERNEL32.dll!LocalAlloc
+0x1000483b: call dword ptr [0x1000d01c]  -> KERNEL32.dll!Sleep
+0x100048c5: call dword ptr [0x1000d01c]  -> KERNEL32.dll!Sleep
+0x10004954: call dword ptr [0x1000d01c]  -> KERNEL32.dll!Sleep
+0x10004989: call dword ptr [0x1000d020]  -> KERNEL32.dll!LocalFree
+0x10004a1f: call dword ptr [0x1000d048]  -> KERNEL32.dll!GetLastError
+0x10004ac2: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x10004bd4: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10004c13: call dword ptr [0x1000d154]  -> USER32.dll!SetWindowLongA
+0x10004c2f: call dword ptr [0x1000d154]  -> USER32.dll!SetWindowLongA
+0x10004c63: call dword ptr [0x1000d148]  -> USER32.dll!DefWindowProcA
+0x10004cef: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10004d15: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x10004d39: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10004d7e: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x10004d86: mov ebx, dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x10004d9d: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10004dbe: call dword ptr [0x1000d174]  -> USER32.dll!SetWindowTextA
+0x10004df0: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10004e06: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10004e4e: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x10004e57: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x10004e6b: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10004e73: call dword ptr [0x1000d174]  -> USER32.dll!SetWindowTextA
+0x10004e9f: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10004ec5: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x10004ee6: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10004f0c: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x10004f30: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10004f4e: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x10004f62: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10004f8c: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10004fa2: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10004fc0: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x10004fd4: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10004fdf: call dword ptr [0x1000d174]  -> USER32.dll!SetWindowTextA
+0x1000500b: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10005029: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x1000503d: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10005046: call dword ptr [0x1000d174]  -> USER32.dll!SetWindowTextA
+0x10005070: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10005086: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x100050c6: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x100050cf: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x100050e3: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x100050eb: call dword ptr [0x1000d174]  -> USER32.dll!SetWindowTextA
+0x10005114: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x1000522e: call dword ptr [0x1000d144]  -> USER32.dll!LoadCursorA
+0x10005255: call dword ptr [0x1000d140]  -> USER32.dll!RegisterClassA
+0x100053a8: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x100053d5: call dword ptr [0x1000d13c]  -> USER32.dll!CreateWindowExA
+0x100053e3: call dword ptr [0x1000d17c]  -> USER32.dll!ShowWindow
+0x10005486: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x10005491: call dword ptr [0x1000d158]  -> USER32.dll!DestroyWindow
+0x100054c2: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x100054d3: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10005512: call dword ptr [0x1000d00c]  -> KERNEL32.dll!lstrcpyA
+0x10005542: call dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x1000555a: mov ebp, dword ptr [0x1000d01c]  -> KERNEL32.dll!Sleep
+0x100056c2: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x100056d3: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x1000570a: call dword ptr [0x1000d180]  -> USER32.dll!wsprintfA
+0x10005732: mov ebx, dword ptr [0x1000d01c]  -> KERNEL32.dll!Sleep
+0x100057a6: call dword ptr [0x1000d178]  -> USER32.dll!IsWindow
+0x100057b5: call dword ptr [0x1000d160]  -> USER32.dll!GetWindowLongA
+0x10005812: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10005874: mov edi, dword ptr [0x1000d028]  -> KERNEL32.dll!GetTickCount
+0x10005949: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10005956: call dword ptr [0x1000d028]  -> KERNEL32.dll!GetTickCount
+0x10005966: call dword ptr [0x1000d028]  -> KERNEL32.dll!GetTickCount
+0x10005995: call dword ptr [0x1000d028]  -> KERNEL32.dll!GetTickCount
+0x100059d5: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10005a03: call dword ptr [0x1000d14c]  -> USER32.dll!PostMessageA
+0x10006470: jmp dword ptr [0x1000d188]  -> WSOCK32.dll!sendto
+0x10006476: jmp dword ptr [0x1000d18c]  -> WSOCK32.dll!ntohs
+0x1000647c: jmp dword ptr [0x1000d190]  -> WSOCK32.dll!htons
+0x10006482: jmp dword ptr [0x1000d194]  -> WSOCK32.dll!ntohl
+0x10006488: jmp dword ptr [0x1000d198]  -> WSOCK32.dll!closesocket
+0x1000648e: jmp dword ptr [0x1000d19c]  -> WSOCK32.dll!getsockname
+0x10006494: jmp dword ptr [0x1000d1a0]  -> WSOCK32.dll!connect
+0x1000649a: jmp dword ptr [0x1000d1a4]  -> WSOCK32.dll!inet_addr
+0x100064a0: jmp dword ptr [0x1000d1a8]  -> WSOCK32.dll!socket
+0x100064a6: jmp dword ptr [0x1000d1ac]  -> WSOCK32.dll!gethostbyname
+0x100064ac: jmp dword ptr [0x1000d1b0]  -> WSOCK32.dll!gethostname
+0x100064b2: jmp dword ptr [0x1000d1b4]  -> WSOCK32.dll!WSACleanup
+0x100064b8: jmp dword ptr [0x1000d1b8]  -> WSOCK32.dll!WSAStartup
+0x100064be: jmp dword ptr [0x1000d1bc]  -> WSOCK32.dll!htonl
+0x100064c4: jmp dword ptr [0x1000d1c0]  -> WSOCK32.dll!setsockopt
+0x100064ca: jmp dword ptr [0x1000d1c4]  -> WSOCK32.dll!bind
+0x100064d0: jmp dword ptr [0x1000d1c8]  -> WSOCK32.dll!recvfrom
+0x100064d6: jmp dword ptr [0x1000d1cc]  -> WSOCK32.dll!select
+0x100064dc: jmp dword ptr [0x1000d1d0]  -> WSOCK32.dll!WSAGetLastError
+0x100064e2: jmp dword ptr [0x1000d1d4]  -> WSOCK32.dll!WSAAsyncSelect
+0x100064e8: jmp dword ptr [0x1000d1d8]  -> WSOCK32.dll!getsockopt
+0x100064ee: jmp dword ptr [0x1000d1dc]  -> WSOCK32.dll!__WSAFDIsSet
+0x10006beb: call dword ptr [0x1000d104]  -> KERNEL32.dll!GetVersion
+0x10006c42: call dword ptr [0x1000d100]  -> KERNEL32.dll!GetCommandLineA
+0x10006e5b: call dword ptr [0x1000d108]  -> KERNEL32.dll!HeapFree
+0x10006f95: call dword ptr [0x1000d10c]  -> KERNEL32.dll!HeapAlloc
+0x10006fab: mov esi, dword ptr [0x1000d0e0]  -> KERNEL32.dll!InitializeCriticalSection
+0x10006fd5: mov edi, dword ptr [0x1000d0e8]  -> KERNEL32.dll!DeleteCriticalSection
+0x1000707c: call dword ptr [0x1000d0e0]  -> KERNEL32.dll!InitializeCriticalSection
+0x10007097: call dword ptr [0x1000d0f8]  -> KERNEL32.dll!EnterCriticalSection
+0x100070ad: call dword ptr [0x1000d0f0]  -> KERNEL32.dll!LeaveCriticalSection
+0x10007186: call dword ptr [0x1000d124]  -> KERNEL32.dll!TlsAlloc
+0x100071ae: call dword ptr [0x1000d120]  -> KERNEL32.dll!TlsSetValue
+0x100071bf: call dword ptr [0x1000d11c]  -> KERNEL32.dll!GetCurrentThreadId
+0x100071e4: call dword ptr [0x1000d128]  -> KERNEL32.dll!TlsFree
+0x10007207: call dword ptr [0x1000d048]  -> KERNEL32.dll!GetLastError
+0x10007215: call dword ptr [0x1000d130]  -> KERNEL32.dll!TlsGetValue
+0x10007239: call dword ptr [0x1000d120]  -> KERNEL32.dll!TlsSetValue
+0x1000724a: call dword ptr [0x1000d11c]  -> KERNEL32.dll!GetCurrentThreadId
+0x10007261: call dword ptr [0x1000d12c]  -> KERNEL32.dll!SetLastError
+0x10007284: call dword ptr [0x1000d130]  -> KERNEL32.dll!TlsGetValue
+0x10007304: call dword ptr [0x1000d120]  -> KERNEL32.dll!TlsSetValue
+0x100087c5: call dword ptr [0x1000d040]  -> KERNEL32.dll!GetCurrentProcess
+0x100087cc: call dword ptr [0x1000d134]  -> KERNEL32.dll!TerminateProcess
+0x1000884d: call dword ptr [0x1000d110]  -> KERNEL32.dll!ExitProcess
+0x100088df: call dword ptr [0x1000d0d0]  -> KERNEL32.dll!GetStartupInfoA
+0x1000898a: call dword ptr [0x1000d0d4]  -> KERNEL32.dll!GetFileType
+0x100089ed: call dword ptr [0x1000d0d8]  -> KERNEL32.dll!GetStdHandle
+0x100089fb: call dword ptr [0x1000d0d4]  -> KERNEL32.dll!GetFileType
+0x10008a32: call dword ptr [0x1000d0dc]  -> KERNEL32.dll!SetHandleCount
+0x10008a60: call dword ptr [0x1000d0e8]  -> KERNEL32.dll!DeleteCriticalSection
+0x10008b6d: call dword ptr [0x1000d0cc]  -> KERNEL32.dll!GetModuleFileNameA
+0x10008da0: mov ebp, dword ptr [0x1000d0b8]  -> KERNEL32.dll!GetEnvironmentStringsW
+0x10008dc6: call dword ptr [0x1000d0bc]  -> KERNEL32.dll!GetEnvironmentStrings
+0x10008e15: mov edi, dword ptr [0x1000d0c0]  -> KERNEL32.dll!WideCharToMultiByte
+0x10008e65: call dword ptr [0x1000d0c4]  -> KERNEL32.dll!FreeEnvironmentStringsW
+0x10008e78: call dword ptr [0x1000d0bc]  -> KERNEL32.dll!GetEnvironmentStrings
+0x10008eb6: call dword ptr [0x1000d0c8]  -> KERNEL32.dll!FreeEnvironmentStringsA
+0x10008ed3: call dword ptr [0x1000d0b4]  -> KERNEL32.dll!GetModuleHandleA
+0x10008f15: call dword ptr [0x1000d0ac]  -> KERNEL32.dll!GetVersionExA
+0x10008f4a: call dword ptr [0x1000d0b0]  -> KERNEL32.dll!GetEnvironmentVariableA
+0x10008faa: call dword ptr [0x1000d0cc]  -> KERNEL32.dll!GetModuleFileNameA
+0x1000904f: call dword ptr [0x1000d0a4]  -> KERNEL32.dll!HeapCreate
+0x1000908e: call dword ptr [0x1000d0a8]  -> KERNEL32.dll!HeapDestroy
+0x100090b1: mov ebp, dword ptr [0x1000d108]  -> KERNEL32.dll!HeapFree
+0x100090be: mov edi, dword ptr [0x1000d0a0]  -> KERNEL32.dll!VirtualFree
+0x10009128: call dword ptr [0x1000d0a0]  -> KERNEL32.dll!VirtualFree
+0x1000913a: call dword ptr [0x1000d0a8]  -> KERNEL32.dll!HeapDestroy
+0x100091e9: call dword ptr [0x1000d0cc]  -> KERNEL32.dll!GetModuleFileNameA
+0x100092bf: call dword ptr [0x1000d0d8]  -> KERNEL32.dll!GetStdHandle
+0x100092c6: call dword ptr [0x1000d04c]  -> KERNEL32.dll!WriteFile
+0x100092dc: call dword ptr [0x1000d10c]  -> KERNEL32.dll!HeapAlloc
+0x10009582: mov esi, dword ptr [0x1000d0a0]  -> KERNEL32.dll!VirtualFree
+0x10009607: call dword ptr [0x1000d108]  -> KERNEL32.dll!HeapFree
+0x1000999c: call dword ptr [0x1000d098]  -> KERNEL32.dll!HeapReAlloc
+0x100099d0: call dword ptr [0x1000d10c]  -> KERNEL32.dll!HeapAlloc
+0x100099ea: call dword ptr [0x1000d09c]  -> KERNEL32.dll!VirtualAlloc
+0x10009a01: call dword ptr [0x1000d108]  -> KERNEL32.dll!HeapFree
+0x10009a76: call dword ptr [0x1000d09c]  -> KERNEL32.dll!VirtualAlloc
+0x10009b41: call dword ptr [0x1000d10c]  -> KERNEL32.dll!HeapAlloc
+0x10009b51: mov ebp, dword ptr [0x1000d09c]  -> KERNEL32.dll!VirtualAlloc
+0x10009c40: call dword ptr [0x1000d0a0]  -> KERNEL32.dll!VirtualFree
+0x10009c57: call dword ptr [0x1000d108]  -> KERNEL32.dll!HeapFree
+0x10009c73: call dword ptr [0x1000d0a0]  -> KERNEL32.dll!VirtualFree
+0x10009ca9: call dword ptr [0x1000d108]  -> KERNEL32.dll!HeapFree
+0x10009cf8: call dword ptr [0x1000d0a0]  -> KERNEL32.dll!VirtualFree
+0x10009f53: call dword ptr [0x1000d09c]  -> KERNEL32.dll!VirtualAlloc

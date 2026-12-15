@@ -1,0 +1,49 @@
+KERNEL32
+ROOT
+notifyIcon1.Icon
+@?CBDC
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+   <dependency>
+       <dependentAssembly>
+           <assemblyIdentity
+               type='win32'
+               name='Microsoft.VC90.CRT'
+               version='9.0.21022.8'
+               processorArchitecture='x86'
+               publicKeyToken='1fc8b3b9a1e18e3b'/>
+       </dependentAssembly>
+   </dependency>
+</assembly>
+The C++ module failed to Deactivate WinSXS Activation Context.
+The C++ module failed to load during vtable initialization.
+The C++ module failed to load during appdomain initialization.
+The C++ module failed to load during registration for the unload events.
+The C++ module failed to load.
+({6:D}.{7:D}.{8:D}.{9:D}/{0:X2}:{1:X2}:{2:X2}:{3:X2}:{4:X2}:{5:X2})
+(&C)
+AutoConnect
+idle.ico
+attempting.ico
+connected.ico
+DIRECTNOTICE
+\r\n
+DIRECTNOTICEMSGBOX
+TRUE
+{0:S}
+({7:D}.{8:D}.{9:D}.{10:D}/{1:X2}:{2:X2}:{3:X2}:{4:X2}:{5:X2}:{6:X2})
+{3:D}.{2:D}.{1:D}.{0:D} 
+notifyIcon1.Icon
+notifyIcon1
+contextMenuStrip1
+AutoConnectToolStripMenuItem
+(&C)
+toolStripSeparator1
+QuitToolStripMenuItem
+(&Q)
+textBox1
+label1
+button1
+Clear Reg
+Form1
+USB\VID_{0:X4}&PID_{1:X4}

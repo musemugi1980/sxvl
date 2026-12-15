@@ -1,0 +1,27 @@
+=== /home/hatch/workspace/wn-g300tvgr/app_extracted/IVL/Sxuptp.dll
+machine=0x014c imagebase=0x10000000 entry=0x6cb7
+  sec .text    va=0x001000 vsz=0x00bec4 raw=0x001000 rsz=0x00c000
+  sec .rdata   va=0x00d000 vsz=0x0013bc raw=0x00d000 rsz=0x002000
+  sec .data    va=0x00f000 vsz=0x006928 raw=0x00f000 rsz=0x004000
+  sec .reloc   va=0x016000 vsz=0x001ad0 raw=0x013000 rsz=0x002000
+  EXPORTS:
+    0x002b60 (RVA) SxuptpDeviceConnect ord=3 forwarder=None
+    0x002b90 (RVA) SxuptpDeviceConnectEx ord=8 forwarder=None
+    0x002bc0 (RVA) SxuptpDeviceDisconnect ord=4 forwarder=None
+    0x002be0 (RVA) SxuptpDeviceDisconnectEx ord=9 forwarder=None
+    0x002ae0 (RVA) SxuptpEnumDeviceServers ord=1 forwarder=None
+    0x002b30 (RVA) SxuptpEnumDevices ord=2 forwarder=None
+    0x002b10 (RVA) SxuptpGetDeviceServerInfo ord=6 forwarder=None
+    0x002c00 (RVA) SxuptpGetDeviceStatus ord=5 forwarder=None
+    0x002c30 (RVA) SxuptpRebootDeviceServer ord=10 forwarder=None
+    0x002c20 (RVA) SxuptpSetSrchRuleCookie ord=7 forwarder=None
+  IMPORTS:
+    KERNEL32.dll: CreateThread, CreateEventA, DeviceIoControl, lstrcpyA, WaitForSingleObject, ExitThread, GetExitCodeThread, Sleep, LocalFree, LocalAlloc, GetTickCount, lstrlenA, SetThreadPriority, GetPrivateProfileStringA, GetPrivateProfileIntA, GetExitCodeProcess, GetCurrentProcess, CreateProcessA, GetLastError, WriteFile, ReadFile, FlushFileBuffers, SetFilePointer, SetStdHandle, GetStringTypeW, GetStringTypeA, LoadLibraryA, GetProcAddress, SetEvent, GetACP, IsBadCodePtr, IsBadReadPtr, SetUnhandledExceptionFilter, LCMapStringW, LCMapStringA, MultiByteToWideChar, GetCPInfo, IsBadWritePtr, HeapReAlloc, VirtualAlloc, VirtualFree, HeapCreate, HeapDestroy, GetVersionExA, GetEnvironmentVariableA, GetModuleHandleA, GetEnvironmentStringsW, GetEnvironmentStrings, WideCharToMultiByte, FreeEnvironmentStringsW, FreeEnvironmentStringsA, GetModuleFileNameA, GetStartupInfoA, GetFileType, GetStdHandle, SetHandleCount, InitializeCriticalSection, CreateFileA, DeleteCriticalSection, CloseHandle, LeaveCriticalSection, GetOEMCP, EnterCriticalSection, RtlUnwind, GetCommandLineA, GetVersion, HeapFree, HeapAlloc, ExitProcess, InterlockedDecrement, InterlockedIncrement, GetCurrentThreadId, TlsSetValue, TlsAlloc, TlsFree, SetLastError, TlsGetValue, TerminateProcess
+    USER32.dll: CreateWindowExA, RegisterClassA, LoadCursorA, DefWindowProcA, PostMessageA, PostQuitMessage, SetWindowLongA, DestroyWindow, KillTimer, GetWindowLongA, SetTimer, UnregisterClassA, SendMessageA, WaitForInputIdle, SetWindowTextA, IsWindow, ShowWindow, wsprintfA
+    WSOCK32.dll: sendto, ntohs, htons, ntohl, closesocket, getsockname, connect, inet_addr, socket, gethostbyname, gethostname, WSACleanup, WSAStartup, htonl, setsockopt, bind, recvfrom, select, WSAGetLastError, WSAAsyncSelect, getsockopt, __WSAFDIsSet
+  PAT 19540/0x4C54 u16le: 14 hits at file offsets ['0x1c56', '0x1df6', '0x1edf', '0x203b', '0x212f', '0x221c', '0x239f', '0x2422', '0x2495', '0x275b', '0x27b6', '0x2996', '0x33a2', '0xd2f4']
+  PAT 19540/0x4C54 u16be: 2 hits at file offsets ['0xf632', '0xf7b9']
+  PAT 19540/0x4C54 u32le: 11 hits at file offsets ['0x1c56', '0x1df6', '0x1edf', '0x221c', '0x239f', '0x2422', '0x2495', '0x275b', '0x27b6', '0x2996', '0x33a2']
+  PAT 19541/0x4C55 u16le: 5 hits at file offsets ['0x2a66', '0xf631', '0xf7b8', '0xf9de', '0xf9e0']
+  PAT 19541/0x4C55 u16be: 2 hits at file offsets ['0x13f0', '0xf9df']
+  PAT 19541/0x4C55 u32le: 1 hits at file offsets ['0x2a66']

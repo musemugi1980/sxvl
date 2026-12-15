@@ -1,0 +1,12 @@
+# Python venv used for static analysis (regenerable)
+analysis/venv/
+
+# Built binaries
+/sxvl-discover
+/fakeserver
+/cmd/sxvl-discover/sxvl-discover
+/cmd/fakeserver/fakeserver
+
+# Raw packet dumps produced by sxvl-discover --dump
+*.bin
+*.dump

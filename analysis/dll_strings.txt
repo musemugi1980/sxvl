@@ -1,0 +1,765 @@
+     4d !This program cannot be run in DOS mode.
+     c0 Richy
+    1d8 .text
+    1ff `.rdata
+    227 @.data
+    250 .reloc
+   1027 tHHuj
+   10f7 |$(hAK
+   1150 L$8QV
+   1366 L$,PQ
+   1383 D$,j
+   138a L$8j$Qh`!`
+   13a1 D$$%
+   13b2 T,LQhL
+   13ee D$LUPhS
+   144f _^][
+   14f5 UVW3
+   151a _^]3
+   1645 D$8hd
+   1678 L$(f
+   16c7 D$(Ph
+   16df D$(<
+   173c D$,P
+   17cb HtMH
+   18e5 L$ P
+   18f0 QRPS
+   1b5a l$ f
+   1b77 _^]3
+   1bb4 l$(C
+   1bd4 _^]3
+   1bfa r@9D$
+   1c3a GB_^]
+   1c53 VWhTL
+   1df3 VWhTL
+   1ed5 t$(3
+   1f48 T$$WR
+   1fac SUVW
+   204c D$(WP
+   20cb _^]3
+   20fb r`jHj@
+   2183 N&QW
+   2221 T$$h
+   22b2 L4 QhL
+   22c6 D4 P
+   22d6 D4 P
+   22e8 D4 P
+   22fa D4 P
+   230e D4 PQ
+   2378 _^]3
+   239a SUVWhTL
+   24e7 T$dVR
+   2536 L$<j
+   25ae D$,j
+   25ba L$0j
+   25c1 T$Pj$Rh`!`
+   2623 _^]3
+   263b SUVWu
+   2641 _^]3
+   2653 _^]3
+   2692 D$Dj
+   2699 L$ j$Qh`!`
+   26b0 D$<%
+   26be L$8j
+   26cb T$Dj
+   26d2 D$ j$Ph\!`
+   26f1 T$8j
+   26fe D$Dj
+   2705 L$ j$Qh`!`
+   2756 SUVWhTL
+   27c8 D$"3
+   2815 T$,j
+   2876 D$8VP
+   289c L$0j
+   28a9 T$$j
+   28b0 D$Dj$Ph`!`
+   28e4 _^]3
+   2962 u!VS
+   2a63 tfhUL
+   2a9f L$ j
+   2ab0 t$$f
+   2b9e HjQP
+   2be9 HjQP
+   2c92 L$ 3
+   2ce4 Qj h
+   2da6 SUVW
+   2de3 D$( 
+   2e36 PQRV
+   2e42 _^][
+   2ee0 S$QR
+   2f00 t,f9O
+   2f0b jBPW
+   2f27 _^]3
+   2f66 |$0f
+   2f9d T$0j
+   2fc1 oht4
+   2fdc D$@jXSP
+   3004 jXSR
+   3030 L$$PQj
+   3091 T$8R
+   30a1 ^]_[
+   30f4 _^][
+   3147 L$$h
+   3151 t$(j
+   318d VWPf
+   31e2 |$$P
+   323b D$|3
+   3252 T$0jX
+   3258 D$$RPQ
+   331a L$0jX
+   3320 T$$QRP
+   3349 ][_^
+   350c s	_^
+   351c s4WP
+   353c t	_^
+   35a2 C0_^
+   35d2 CX^3
+   3654 ;C0v
+   36be tDHt	^]
+   36fa FV^]3
+   3905 ItII
+   39ab Vh@:
+   39dc tFIt
+   3a46 SVWP
+   3ac5 D$,SUVf
+   3b74 L$<Q
+   3b87 T$$RP
+   3b9b T$H@Q
+   3bc7 D$@QP
+   3c08 _^][
+   3c8b _^]3
+   3d81 j Qh
+   3d93 D$4h@
+   3e0f j Rh
+   3e21 L$4h@
+   3e95 j Ph
+   3ea7 T$4h@
+   3f26 j Qh
+   3f37 D$0h
+   3f57 L$ PQ
+   3f66 T$ Sh@
+   3f9c D$$P
+   3faa L$ Sh@
+   3fdb T$ PR
+   3fea D$ Wh@
+   403d _^]2
+   40c8 Vh0A
+   416a D$,D
+   4192 L$`RPj
+   4278 Qj h
+   4335 D$,<
+   4375 D$ f
+   439c Qj h
+   44f8 @t!f
+   45af D$ 2
+   46ba D$(Q3
+   46ca D$0f
+   46ec D$,f
+   46f1 T$*u
+   46fd D$ PQ
+   47d5 L$4PQh
+   4811 D$$PQ
+   48aa T$$RP
+   48eb D$T|
+   4939 D$$PQ
+   497a D$T|
+   49aa \$ V;
+   49c3 ;\$8u\
+   49de uEf=
+   49e7 t$03
+   4a09 QRPh
+   4a86 |$ j
+   4bc7 HtQH
+   4c5f PQWR
+   4c69 _^][
+   4cd1 _^][
+   4dc4 _^]3
+   4df6 _^]3
+   4e79 _^]3
+   4f68 _^]3
+   4f88 PQWS
+   4f92 _^]3
+   4fe5 _^]3
+   5039 WSRP
+   504c _^]3
+   506c RPWS
+   5076 _^]3
+   50df WUQR
+   50f1 _^]3
+   5110 QRWU
+   511a _^]3
+   519a F vB
+   51ac t	Hu/
+   51b2 F$_^
+   51d7 VVVP
+   5205 t$0W
+   5246 D$0x
+   5297 4SUVWh
+   52c1 L$Tjh
+   52d4 t$X;
+   52da \$LtLh
+   5343 D$X;
+   538e D$\;
+   53b5 D$TURSPj
+   53ef _^][d
+   55ae _^]2
+   55f5 WWVP
+   5607 WWVP
+   56be UVWS
+   578f _^]2
+   57e4 D$ SUV
+   57eb t$ W3
+   5807 T$(QRh
+   581e |$$;
+   582e l$ 9=
+   584b WWPQ
+   5881 L$,+
+   591c T$4f
+   593e L$(WQh
+   595f -;|$
+   599c L$,+
+   59c1 D$0;
+   59c9 L$(j
+   59e6 _^][
+   59f7 T$(j
+   5a11 F0_^][
+   5a1b _^]3
+   5d25 L$,V
+   5d2a T$$QR
+   5da2 t$D;
+   5dd3 L$P;
+   5f17 _^][d
+   603d tnj2
+   60cd Qj h
+   61a3 L$<;
+   61bf L$,3
+   61c4 9|4$u
+   6206 QRPj
+   626a L$D3
+   6391 L$,R
+   6396 T$,QRP
+   67b0 FGQPS
+   67ca u	Iu
+   680d QSVW
+   684f QQSVWd
+   694f 4SVW
+   69ca PhYY
+   6a6f X_^[]
+   6af3 SVWUj
+   6b08 ]_^[
+   6b5c t.;t$$t(
+   6ce4 t	WVS
+   6cfe NWVS
+   6d11 u7WPS
+   6d22 u&WVS
+   6d4d _^[]
+   6dbd u;j	
+   6dd7 t	VP
+   6dfd uSj	
+   6f3e w.j	
+   7055 u>Wj
+   70c0 SVWu
+   70ee ^}%95
+   7194 t:jtj
+   71a4 Yt)V
+   721f u?jtj
+   722f Yt&V
+   74fb t	9E
+   784a YYj0[
+   7893 ?]u	
+   78a5 <]t_G<-uA
+   78b6 ]t6G:
+   79df YY9u
+   7cc7 >%uM
+   7e80 8csm
+   7e85 u,9x
+   7ed1 X_^]
+   7f17 ub9~
+   8057 YY_^[
+   808c QQVW
+   80de sO;>|C;~
+   810a u Vj
+   8235 8csm
+   8257 u SW
+   82ba _^[]
+   83a9 ?csm
+   83e1 8csm
+   8535 YYPW
+   85e5 QQSVW
+   86c9 QQSVW
+   86db 9p`t
+   872a QQSVW
+   8824 YYh0
+   8886 HSVWh
+   8aed t9UW
+   8afb ?=t"U
+   8b4d QQS3
+   8b8d PSSW
+   8c0e 8"uD
+   8c4f 8"uF@
+   8ce2 8"u,
+   8e05 @@f9
+   8e0c @@f9
+   8e1d SS@SSPVSS
+   8e3f t#SSUP
+   8e46 t$$VSS
+   8ec2 _^][YY
+   8edb 8MZu
+   8fe8 t>j,P
+   8ff5 Yt0@
+   90a4 WufS3
+   95ed uiSj
+   9705 uY;]
+   978e pD#U
+   97e1 j #M
+   980a j?^;
+   9b27 SUVWu
+   9c5f _^][
+   9e1b QQSV
+   a08c sN;E
+   a0d6 u%C@
+   a144 VC20XC00U
+   a152 SVWU
+   a18c tEVU
+   a19e t3x<
+   a201 ]_^[
+   a258 t&:a
+   a2d7 tzVS
+   a2f9 GIt%
+   a31d t/Ku
+   a3d6 PPPPPPPP
+   a456 PPPPPPPP
+   a946 uFWWj
+   a96b "WWSh
+   a9d3 9} u
+   a9de E WW
+   aa57 tMWWS
+   aa78 t@9}
+   ab1b VSh 
+   ac46 w|j	
+   ac81 uA;5
+   ac89 w9j	
+   acc7 u>Vj
+   ad71 _^[]
+   add2 ~*9E
+   ade5 PVj	
+   b021 8csm
+   b04d Yt	V
+   b422 SVWj
+   b4d5 j@Y3
+   b646 Wj@Y3
+   b6b1 t7SW
+   b6cd     
+   b79f @AA;
+   b8c0 <Xt	
+   b9d2 u,9u
+   bab2 ^_[3
+   bb34 ^[_3
+   bb89 VWuBh8
+   bd6c F= $
+   be06 t%WV
+   c091 Yu!j
+   c1cf HSVHWtgHHtF
+   c2ab NTuI
+   c82e ~&WP
+   c86e SVWj
+   c897 tYPV
+   c8f0 YYF;5
+   c99a VWsr
+   ca48 t%WV
+   ca90 SVW3
+   d2b0 __GLOBAL_HEAP_SELECTED
+   d2c8 __MSVCRT_HEAP_SELECT
+   d2e0 runtime error 
+   d2f4 TLOSS error
+   d304 SING error
+   d314 DOMAIN error
+   d324 R6028
+   d32b - unable to initialize heap
+   d34c R6027
+   d353 - not enough space for lowio initialization
+   d384 R6026
+   d38b - not enough space for stdio initialization
+   d3bc R6025
+   d3c3 - pure virtual function call
+   d3e4 R6024
+   d3eb - not enough space for _onexit/atexit table
+   d41c R6019
+   d423 - unable to open console device
+   d448 R6018
+   d44f - unexpected heap error
+   d46c R6017
+   d473 - unexpected multithread lock error
+   d49c R6016
+   d4a3 - not enough space for thread data
+   d4ca abnormal program termination
+   d4ec R6009
+   d4f3 - not enough space for environment
+   d518 R6008
+   d51f - not enough space for arguments
+   d544 R6002
+   d54b - floating point not loaded
+   d56c Microsoft Visual C++ Runtime Library
+   d598 Runtime Error!
+   d5a8 Program: 
+   d5b8 <program name unknown>
+   d608 GetLastActivePopup
+   d61c GetActiveWindow
+   d62c MessageBoxA
+   d638 user32.dll
+   d644 H:mm:ss
+   d64c dddd, MMMM dd, yyyy
+   d660 M/d/yy
+   d670 December
+   d67c November
+   d688 October
+   d690 September
+   d69c August
+   d6a4 July
+   d6ac June
+   d6b4 April
+   d6bc March
+   d6c4 February
+   d6d0 January
+   d708 Saturday
+   d714 Friday
+   d71c Thursday
+   d728 Wednesday
+   d734 Tuesday
+   d73c Monday
+   d744 Sunday
+   d774 SunMonTueWedThuFriSat
+   d78c JanFebMarAprMayJunJulAugSepOctNovDec
+   db96 EnterCriticalSection
+   dbae LeaveCriticalSection
+   dbc6 CloseHandle
+   dbd4 DeleteCriticalSection
+   dbec CreateFileA
+   dbfa InitializeCriticalSection
+   dc16 SetEvent
+   dc22 CreateThread
+   dc32 CreateEventA
+   dc42 DeviceIoControl
+   dc54 lstrcpyA
+   dc60 WaitForSingleObject
+   dc76 ExitThread
+   dc84 GetExitCodeThread
+   dc98 Sleep
+   dca0 LocalFree
+   dcac LocalAlloc
+   dcba GetTickCount
+   dcca lstrlenA
+   dcd6 SetThreadPriority
+   dcea GetPrivateProfileStringA
+   dd06 GetPrivateProfileIntA
+   dd1e GetExitCodeProcess
+   dd34 GetCurrentProcess
+   dd48 CreateProcessA
+   dd5a GetLastError
+   dd6a WriteFile
+   dd76 ReadFile
+   dd80 KERNEL32.dll
+   dd90 wsprintfA
+   dd9c CreateWindowExA
+   ddae RegisterClassA
+   ddc0 LoadCursorA
+   ddce DefWindowProcA
+   dde0 PostMessageA
+   ddf0 PostQuitMessage
+   de02 SetWindowLongA
+   de14 DestroyWindow
+   de24 KillTimer
+   de30 GetWindowLongA
+   de42 SetTimer
+   de4e UnregisterClassA
+   de62 SendMessageA
+   de72 WaitForInputIdle
+   de86 SetWindowTextA
+   de98 IsWindow
+   dea4 ShowWindow
+   deb0 USER32.dll
+   debc WSOCK32.dll
+   dec8 ADVAPI32.dll
+   ded8 RtlUnwind
+   dee4 GetCommandLineA
+   def6 GetVersion
+   df04 HeapFree
+   df10 HeapAlloc
+   df1c ExitProcess
+   df2a InterlockedDecrement
+   df42 InterlockedIncrement
+   df5a GetCurrentThreadId
+   df70 TlsSetValue
+   df7e TlsAlloc
+   df8a TlsFree
+   df94 SetLastError
+   dfa4 TlsGetValue
+   dfb2 TerminateProcess
+   dfc6 SetHandleCount
+   dfd8 GetStdHandle
+   dfe8 GetFileType
+   dff6 GetStartupInfoA
+   e008 GetModuleFileNameA
+   e01e FreeEnvironmentStringsA
+   e038 FreeEnvironmentStringsW
+   e052 WideCharToMultiByte
+   e068 GetEnvironmentStrings
+   e080 GetEnvironmentStringsW
+   e09a GetModuleHandleA
+   e0ae GetEnvironmentVariableA
+   e0c8 GetVersionExA
+   e0d8 HeapDestroy
+   e0e6 HeapCreate
+   e0f4 VirtualFree
+   e102 VirtualAlloc
+   e112 HeapReAlloc
+   e120 IsBadWritePtr
+   e130 GetCPInfo
+   e13c MultiByteToWideChar
+   e152 LCMapStringA
+   e162 LCMapStringW
+   e172 SetUnhandledExceptionFilter
+   e190 IsBadReadPtr
+   e1a0 IsBadCodePtr
+   e1b0 GetACP
+   e1ba GetOEMCP
+   e1c6 GetProcAddress
+   e1d8 LoadLibraryA
+   e1e8 GetStringTypeA
+   e1fa GetStringTypeW
+   e20c SetStdHandle
+   e21c SetFilePointer
+   e22e FlushFileBuffers
+   e2cc Sxuptp.dll
+   e2d7 SxuptpDeviceConnect
+   e2eb SxuptpDeviceConnectEx
+   e301 SxuptpDeviceDisconnect
+   e318 SxuptpDeviceDisconnectEx
+   e331 SxuptpEnumDeviceServers
+   e349 SxuptpEnumDevices
+   e35b SxuptpGetDeviceServerInfo
+   e375 SxuptpGetDeviceStatus
+   e38b SxuptpRebootDeviceServer
+   e3a4 SxuptpSetSrchRuleCookie
+   f040 \\.\sxuptp
+   f050 SXUPTP.CLIENT.CLASS
+   f064 %d.%d.%d.%d
+   f070 SYSTEM
+   f078 GET USB_DEVICE_LIST
+   f08c GET SCANNER_STATUS:%s
+   f0a8 GET SCANNER PORT_NAME
+   f214 SET PSDS_MODE:
+   f224 SET PWSAVING TIMER:
+   f238 EXEC POWER SAVING:
+   f24c EXEC SXACV:
+   f258 CHK PASSWORD:
+   f268 GET PICT_LOGLIST:
+   f27c GET PICT_USERLIST:
+   f290 EXEC UPLOAD PICTJOB:
+   f2a8 EXEC CANCEL PICTJOB:
+   f2c0 EXEC DEL PICTJOB:
+   f2d4 SET PICT_OPTION:
+   f2e8 GET PICT_OPTION
+   f2f8 SET PICT_JOB:
+   f308 GET PICTJOB_INFO:
+   f31c GET PICTJOB_LIST
+   f330 SET WAN_OPTION:
+   f340 GET WAN_OPTION
+   f350 EXEC UPLOAD WANJOB:
+   f364 EXEC CANCEL WANJOB:
+   f378 EXEC DEL WANJOB:
+   f38c SET WAN_JOB:
+   f39c GET WANJOB_INFO:
+   f3b0 GET WANJOB_LIST
+   f3c0 EXEC SAFE REMOVE:
+   f3d4 GET STORAGE_INFO:
+   f3e8 GET STORAGE_LIST
+   f3fc GET USBDS_CONNECTINFO:
+   f414 EXEC SET ADDRESS:
+   f428 EXEC PHYSICAL PORT RESET:
+   f444 GET PHYSICAL_PORT_STATUS
+   f460 GET WNETWORK_LIST
+   f474 EXEC WNETWORK_SCAN:
+   f488 GET DOCK_STATUS
+   f498 GET HTTP_PORT_NUM
+   f4ac GET WPA_STATUS
+   f4bc WPA GET_CERT_DATA
+   f4d0 EXEC WPA REQUEST:
+   f4e4 WPA SAVE_CERT_DATA
+   f4f8 GET USB_PORT_NAME
+   f50c GET LABEL NAME
+   f51c SET LABEL NAME
+   f52c GET ALL PORT_NAME
+   f540 GET STORAGE_STATUS:
+   f554 GET STORAGE PORT_NAME
+   f56c EXEC SSL REQUEST:
+   f580 GET SSL_STATUS:
+   f590 SSL SAVE_CA_DATA
+   f5a4 SSL SAVE_EEP_DATA
+   f5b8 SSL GET_CSR_DATA
+   f5cc SSL GET_EEP_DATA
+   f5e0 SSL GET_ENUM_DATA
+   f5f4 SSL GET_MENU_DATA
+   f608 SSL GET_CONTEXT
+   f618 SAVEP EEP_DATA
+   f628 SETP DEFAULT_DATA
+   f63c GETP EEP_DATA
+   f64c GETP ENUM_DATA
+   f65c GETP MENU_DATA
+   f66c GETP CONTEXT
+   f67c GET PORT_NAME_EX
+   f690 EXEC RESTART WIRELESS:
+   f6a8 EXEC CONFIG WIRELESS_DATA:
+   f6c4 GET PRINTER_LIST
+   f6d8 GET SCANNER_STATUS:
+   f6ec EXEC SCANNER DISCONNECT:
+   f708 EXEC SCANNER CONNECT:
+   f720 EXEC CLEAR EEP_DATA:
+   f738 EXEC PRINT CONFIGDATA:
+   f750 EXEC PRINT DIAGNOSTIC:
+   f768 EXEC REBOOT LOADER:
+   f77c EXEC REBOOT SYSTEM:
+   f790 SET IP_ADDR:
+   f7a0 SAVE EEP_DATA
+   f7b0 SET DEFAULT_DATA
+   f7c4 CHK PASSWORD
+   f7d4 POLLING
+   f7dc GET STATUS:
+   f7e8 GET PORT_NAME
+   f7f8 GET EEP_DATA
+   f808 GET ENUM_DATA
+   f818 GET MENU_DATA
+   f828 GET CONTEXT
+   f834 btnvfr
+   f83c JCP.SEARCH.CLASS
+   f850 JC-ADMIN32.INI
+   f8d0 NETSEEK.EXE
+   f9de ULUL
+   f9f8 IPR%02d
+   fa00 IPRCount
+   fa0c UDP%02d
+   fa14 UDPCount
+   fa20 IPX%02d
+   fa28 UserDefined
+   fa34 IPXCount
+   fa44 Net%02d
+   fa4c IPXNetWorks
+   fa58 NETCOUNT
+   fa64 %s %s
+   fa70 Ver 
+   fa78 HIDE.MONITOR.CLASS.KZ
+   fa94 [AllPort]
+   faa0 %s%s
+  1300f 010@0F0Z0`0e0|0
+  1302f 2)232<2I2Q2X2l2s2
+  13043 2q3~3
+  1304f 4K4n4
+  1305d 5'525B5Y5y5I6P6
+  1306f 7&7?7E7
+  13079 7	828>8^8f8
+  13089 8*969
+  13097 :0:E:Y:
+  130ad :#;?;
+  130b9 <'=.=A=H=
+  130c3 =">8>^>
+  130e5 142n2
+  130ff 516z6
+  1311d 8\9{9
+  1314d 949;9F9a9q9
+  13167 :+:B:i:
+  13179 ;M;e;
+  13183 ;(<w<
+  13193 =!=)=8=?=D=J=Q=Z=d=p=}=
+  131c7 >%>>>R>Y>^>d>k>t>~>
+  131f1 ?"?*?0?;?R?a?k?
+  13217 0&0Z0r0z0
+  13231 1D1O1`1
+  13245 1*222
+  13251 383>3
+  1325d 4*43494?4
+  1326f 5,5a5
+  1327d 6F6`6
+  1328d 7K7f7
+  13297 828=8g8{8
+  132a9 8	949H9V9o9
+  132b9 9!:J:
+  132c7 ; ;9;X;
+  132d1 <1<e<q<
+  132e9 >P>Y>m>u>
+  132fb ?2?P?d?
+  13317 0+0?0H0r0
+  1332b 1$1(1,1014181<1@1D1H1L1P1T1X1\1`1d1h1&202I2W2n2u2
+  1335f 3%3x3
+  1337d 575=5D5\5
+  13387 5C6|6
+  133a3 838v8
+  133a9 8K9X9h9
+  133b5 :3:q:
+  133cd =/>>>u>
+  133e0 }0r4x4~4
+  13419 7t7z7
+  1343f <"<,<D<I<S<m<{<
+  13455 <:=U=d=
+  13463 =W>]>r>
+  13499 0&0.060I0Q0~0
+  134cd 252;2L2c2m2
+  134df 3=3U3
+  134ef 6+6?6
+  134f7 6>7d7t8
+  13513 <3=P=
+  13537 777d7o7t7~7
+  13557 8'8,8I8O8
+  1356b 9/9a9k9
+  1357b 9.:4:A:b:
+  1358d :*;6;@;T;b;o;t;z;
+  135a1 ;$<i<L=e=
+  135b5 >g>z>
+  135bf ?F?L?
+  135d0 Q0X0g0
+  135ed 1*161<1D1S1e1
+  13607 1<2P2n2z2
+  13629 3 3p5~5
+  13649 6!6>6D6O6T6]6b6r6x6
+  1365d 6b7O9Z9b9u9{9
+  13683 :x:";.;=;C;S;
+  1369d ;B<H<S<Y<u<{<
+  136e9 6;6U6\6`6d6h6l6p6t6x6
+  13707 6:7E7`7g7l7p7t7
+  1372b 8Z8`8d8h8l8
+  13737 9#9B9O9\9f9p9x9
+  1374f 9Q:g:
+  13757 ;';{;
+  13761 ;4<B<
+  1376f ='=-=5=
+  13781 =+>1>A>\>G?T?
+  13798 =0S0`0f0k0r0x0
+  137ad 1 1'1/14181<1e1
+  137d5 2 2$2
+  137eb 3=3D3H3L3P3T3X3\3`3
+  13807 394U4b4o4
+  1381f 525<5G5L5T5k5
+  13843 6M6W6\6a6f6
+  13857 7)7<7Q7o7}7
+  13871 8A8Y8
+  13879 9-9@9
+  1389b <0<C<J<\<d<t<
+  138af <&=8=a=n=
+  138bd =r>y>
+  138d4  0c0}0
+  138ed 1#1,1H1k1u1~1
+  13909 2?2D2
+  13923 3(4<4P4
+  13933 5*6>6x6
+  13945 7 7E7k7s7
+  13969 9):<:
+  13981 < =e=|=
+  139ab 2(242<2@2P2X2\2d2h2t2x2
+  139d9 6l7p7
+  139eb 8$808L8T8\8h8
+  13a13 9$9,949<9D9L9T9\9
+  13a31 0 0,0
+  13a65 1 1$1(1,1014181<1@1D1H1L1P1T1X1\1`1d1h1l1p1t1x1|1
+  13add 2 ;(;H;X;h;
+  13aeb =D=L=T=\=d=l=t=|=
+  13b69 2 2$2(2,2024282<2@2D2H2L2P2T2X2\2`2d2h2l2p2
+  13ba9 2 4(4,707
