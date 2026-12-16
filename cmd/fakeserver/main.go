@@ -1,10 +1,10 @@
 // Command fakeserver is a TEST FIXTURE for the SXVL discovery client:
-// it answers SXUPTP discovery requests with synthetic response datagrams
-// shaped by the offsets the parser knows about (see internal/discovery).
+// it answers SXUPTP discovery requests with synthetic 164-byte
+// response datagrams in the real layout (see internal/discovery).
 //
-// It does NOT reproduce a real Silex device server's response — the real
-// response layout beyond those offsets is unverified. Its only purpose
-// is to exercise sxvl-discover and the parser end to end.
+// The field VALUES are invented; only the layout follows the captured
+// WN-G300TVGR response. Its only purpose is to exercise sxvl-discover
+// and the parser end to end.
 package main
 
 import (
@@ -19,9 +19,12 @@ import (
 
 func main() {
 	addr := flag.String("addr", ":19540", "UDP listen address")
-	name := flag.String("name", "FAKE-SERVER-0001", "value placed in the +0x24 field (16 bytes, zero padded)")
-	ipStr := flag.String("ip", "192.0.2.42", "IPv4 placed at +0x26")
-	macStr := flag.String("mac", "02:00:00:00:00:01", "MAC-like value placed at +0x38 (6 bytes)")
+	name := flag.String("name", "FAKE-SERVER", "server name placed at +0x24")
+	ipStr := flag.String("ip", "192.0.2.42", "IPv4 placed at +0x42")
+	macStr := flag.String("mac", "02:00:00:00:00:01", "MAC placed at +0x38 (6 bytes)")
+	version := flag.String("version", "Ver 0.0.0", "firmware version string placed at +0x48")
+	manufacturer := flag.String("manufacturer", "FAKE MAKER", "manufacturer string placed at +0x54")
+	model := flag.String("model", "FAKE-MODEL", "model name placed at +0x74")
 	flag.Parse()
 
 	mac, err := net.ParseMAC(*macStr)
@@ -52,7 +55,7 @@ func main() {
 			continue
 		}
 		cookie := binary.BigEndian.Uint16(req[2:4])
-		resp := discovery.BuildFakeResponse(cookie, []byte(*name), mac, ip)
+		resp := discovery.BuildFakeResponse(cookie, *name, mac, ip, *version, *manufacturer, *model)
 		if _, err := conn.WriteToUDP(resp, from); err != nil {
 			fmt.Fprintln(os.Stderr, "write:", err)
 			continue

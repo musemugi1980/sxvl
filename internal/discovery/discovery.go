@@ -1,31 +1,38 @@
 // Package discovery implements the SXUPTP (SX Virtual Link) device-server
 // discovery protocol, milestone M1 of the SXVL project.
 //
-// What is known comes from static analysis of Sxuptp.dll (IVL bundle) in the
-// original I-O DATA WN-G300TVGR package. See DESIGN.md section 2.3 and
-// analysis/request_fields.md for the evidence (instruction addresses).
+// The wire format was first recovered by static analysis of Sxuptp.dll
+// (IVL bundle) from the original I-O DATA WN-G300TVGR package (see
+// DESIGN.md section 2.3 and analysis/request_fields.md), and then
+// CONFIRMED and corrected against a real capture from a WN-G300TVGR
+// (192.0.2.199) taken 2026-12-16 with the official SX Virtual Link
+// 5.2.1 client. See capture/FINDINGS.md and capture/events.txt.
 //
-// Confirmed:
-//   - Request: 88 bytes fixed length, sent by UDP. Bytes +0..+1 are the
-//     big-endian type 4, bytes +2..+3 are the big-endian SrchRuleCookie.
-//   - The send path in the DLL writes ONLY those 4 bytes. Bytes +4..+87 are
-//     never written anywhere on the discovery path; their real content is
-//     UNVERIFIED. BuildRequest therefore takes them as a replaceable tail
-//     and defaults to zeros. Do not treat the zero tail as genuine.
-//   - Destination port is 19540 (immediate 0x4c54 written by the callers).
-//     The source port is ephemeral (the DLL binds port 0).
-//   - A response is accepted only if its type (big-endian u16 at +0) is 2
-//     and the cookie at +2 matches. The first 66 bytes starting at +6 are
-//     stored as the payload of a 72-byte server record.
-//   - Record checksum (locally computed, not transmitted): the signed-byte
-//     sum of response[0x24:0x34] plus the unsigned-byte sum of
-//     response[0x38:0x3e], truncated to 16 bits when stored.
-//   - Retries: per round the receive timeout starts at a caller-chosen
-//     value (EnumDeviceServers: 1000 ms, 2 rounds) and grows by 500 ms per
-//     round, capped at 5000 ms.
+// Confirmed on the wire:
+//   - Request: 88 bytes fixed length, sent by UDP to port 19540.
+//     Bytes +0..+1 are the big-endian type 4 (IPv4; the official client
+//     also sends a type 5 variant over IPv6 multicast ff02::9506),
+//     bytes +2..+3 are the big-endian SrchRuleCookie 0x9506, and bytes
+//     +4..+87 are all zero (events.txt [0]: the zero tail the DLL
+//     analysis predicted is exactly what the real client sends).
+//   - The cookie is validated by the server: with any other cookie the
+//     WN-G300TVGR stays silent (verified on hardware 2026-12-16).
+//     Destination may be broadcast or unicast; the source port is
+//     ephemeral.
+//   - Response: a single 164-byte datagram, type 2 at +0, cookie echoed
+//     at +2, then NUL-terminated string fields and fixed fields:
+//     server name at +0x24, MAC at +0x38, IPv4 at +0x42, firmware
+//     version string at +0x48, an uninterpreted 2-byte field at +0x52,
+//     manufacturer string at +0x54, model name at +0x74; everything
+//     else is zero.
+//   - There is NO checksum field on the wire: every byte of the real
+//     response outside the fields above is zero. The checksum computed
+//     by Checksum is a client-local value the DLL uses to deduplicate
+//     records; it cannot be verified against the response itself.
 package discovery
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"errors"
@@ -37,29 +44,35 @@ import (
 const (
 	// RequestLen is the fixed discovery request length (0x58).
 	RequestLen = 88
-	// ResponseHeaderLen is the number of leading response bytes skipped
-	// before the stored payload begins (payload starts at +6).
-	ResponseHeaderLen = 6
-	// PayloadLen is the number of response bytes copied into a record (66).
-	PayloadLen = 66
-	// RecordLen is the size of one stored server record (0x48 = 72):
-	// {u32 flag, u16 checksum, 66-byte payload}.
-	RecordLen = 72
-	// MinResponseLen is the shortest response that can yield a record.
-	MinResponseLen = ResponseHeaderLen + PayloadLen
+	// ResponseLen is the real discovery response length: a single
+	// 164-byte datagram (capture/events.txt [2]).
+	ResponseLen = 164
+	// MinResponseLen is the shortest response ParseResponse accepts.
+	MinResponseLen = ResponseLen
 
-	TypeRequest  = 4 // request type at +0 (big-endian u16)
+	TypeRequest  = 4 // request type at +0 (big-endian u16), IPv4
+	TypeRequest6 = 5 // request type of the IPv6 multicast variant
 	TypeResponse = 2 // response type at +0 (big-endian u16)
 
 	// DefaultPort is the SXUPTP discovery destination port.
 	DefaultPort = 19540
-	// DefaultCookie is the SrchRuleCookie used when the caller does not
-	// specify one. The value the official client (ivl.exe) passes is
-	// UNVERIFIED (0x04bb, the USB VID, is only a circumstantial guess),
-	// so this default is arbitrary and replaceable.
-	DefaultCookie = 0
+	// DefaultCookie is the SrchRuleCookie. The value 0x9506 was taken
+	// from the real capture (events.txt [0]) and verified on hardware:
+	// the WN-G300TVGR answers only when the request carries it.
+	DefaultCookie = 0x9506
 
 	broadcastAddr = "255.255.255.255"
+)
+
+// Field offsets in the 164-byte discovery response (see package doc).
+const (
+	offName         = 0x24 // NUL-terminated, field extends to offMAC
+	offMAC          = 0x38 // 6 bytes
+	offIP           = 0x42 // 4 bytes
+	offVersion      = 0x48 // NUL-terminated, field extends to offUnknown52
+	offUnknown52    = 0x52 // 2 bytes, uninterpreted (80 83 in the capture)
+	offManufacturer = 0x54 // NUL-terminated, field extends to offModel
+	offModel        = 0x74 // NUL-terminated, field extends to ResponseLen
 )
 
 // ErrNotResponse is returned when a datagram's type field is not 2.
@@ -69,15 +82,15 @@ var ErrNotResponse = errors.New("discovery: not a response (type != 2)")
 // the cookie we sent. The DLL silently discards such datagrams.
 var ErrCookieMismatch = errors.New("discovery: cookie mismatch")
 
-// ErrShortResponse is returned when a datagram is too short to hold a record.
+// ErrShortResponse is returned when a datagram is too short.
 var ErrShortResponse = errors.New("discovery: response too short")
 
 // BuildRequest builds the 88-byte discovery request.
 //
-// Bytes +0..+3 are the only fields the DLL send path writes (type 4 and
-// the cookie, both big-endian). tail supplies bytes +4..+87; it may be
-// nil (all zeros) or up to 84 bytes. The real content of the tail is
-// UNVERIFIED — see the package documentation.
+// Bytes +0..+3 are {u16be type=4, u16be cookie}; tail supplies bytes
+// +4..+87 (nil = all zeros). The captured official client sends an
+// all-zero tail (events.txt [0]), so zeros are the genuine content;
+// the parameter remains for experiments.
 func BuildRequest(cookie uint16, tail []byte) ([]byte, error) {
 	if len(tail) > RequestLen-4 {
 		return nil, fmt.Errorf("discovery: tail too long: %d > %d", len(tail), RequestLen-4)
@@ -89,12 +102,16 @@ func BuildRequest(cookie uint16, tail []byte) ([]byte, error) {
 	return req, nil
 }
 
-// Checksum computes the server-record checksum exactly as function
-// 0x10002e50 in Sxuptp.dll does: the signed-byte sum of
+// Checksum computes the DLL's server-record checksum exactly as
+// function 0x10002e50 in Sxuptp.dll does: the signed-byte sum of
 // resp[0x24:0x34] (16 bytes, movsx) plus the unsigned-byte sum of
-// resp[0x38:0x3e] (6 bytes, movzx), truncated to 16 bits (it is stored
-// as a u16 in the record). The checksum is computed locally by the
-// client; it is not a field transmitted in the response.
+// resp[0x38:0x3e] (6 bytes, movzx), truncated to 16 bits.
+//
+// This is a client-local deduplication hash, NOT a wire field: the
+// real 164-byte response contains no checksum (all bytes outside the
+// documented fields are zero), so it cannot be checked against the
+// datagram. Over the captured WN-G300TVGR response (events.txt [2])
+// it yields 0x03ee.
 func Checksum(resp []byte) (uint16, error) {
 	if len(resp) < 0x3e {
 		return 0, fmt.Errorf("%w: need at least %#x bytes, got %d", ErrShortResponse, 0x3e, len(resp))
@@ -109,77 +126,40 @@ func Checksum(resp []byte) (uint16, error) {
 	return uint16(sum), nil
 }
 
-// ServerRecord is one discovered device server, mirroring the DLL's
-// 72-byte record: {u32 flag=1, u16 checksum, 66-byte payload} where the
-// payload is response bytes +6..+71.
+// ServerRecord is one discovered device server, parsed from the real
+// 164-byte response layout (capture/events.txt [2]).
 type ServerRecord struct {
-	Flag     uint32 // always 1 for an occupied record slot
-	Checksum uint16
-	Payload  [PayloadLen]byte // response[6:72]
-	Raw      []byte           // full response datagram as received
-	From     *net.UDPAddr     // sender, if received over the network
+	Name         string           // +0x24, e.g. "WN-G300TVGR"
+	MAC          net.HardwareAddr // +0x38, 6 bytes
+	IP           net.IP           // +0x42, IPv4
+	Version      string           // +0x48, e.g. "Ver 2.2.0"
+	Unknown52    [2]byte          // +0x52, uninterpreted (80 83 in the capture)
+	Manufacturer string           // +0x54, e.g. "I-O DATA DEVICE, INC. I-O DATA "
+	Model        string           // +0x74, e.g. "WN-G300TVGR"
+	Checksum     uint16           // DLL-local dedup hash; not a wire field
+	Raw          []byte           // full response datagram as received
+	From         *net.UDPAddr     // sender, if received over the network
 }
 
-// MarshalRecord renders the record in the DLL's 72-byte layout.
-func (r *ServerRecord) MarshalRecord() []byte {
-	out := make([]byte, RecordLen)
-	binary.LittleEndian.PutUint32(out[0:4], r.Flag)
-	binary.LittleEndian.PutUint16(out[4:6], r.Checksum)
-	copy(out[6:], r.Payload[:])
-	return out
-}
-
-// Field24 returns response bytes +0x24..+0x33 (16 bytes), the first
-// checksum input. Its meaning is UNVERIFIED; it is some identifier field
-// (the output conversion reads a u32 at +0x26 as an IPv4 address).
-func (r *ServerRecord) Field24() []byte { return r.bytes(0x24, 0x34) }
-
-// Field38 returns response bytes +0x38..+0x3d (6 bytes), the second
-// checksum input. By length this is the MAC-address-like field, but that
-// identification is UNVERIFIED.
-func (r *ServerRecord) Field38() []byte { return r.bytes(0x38, 0x3e) }
-
-// IPGuess returns the 4 bytes at response +0x26 interpreted as an IPv4
-// address, following the DLL's output conversion (which formats the u32
-// at +0x26 with "%d.%d.%d.%d"). UNVERIFIED as a semantic claim.
-func (r *ServerRecord) IPGuess() net.IP {
-	b := r.bytes(0x26, 0x2a)
-	if b == nil {
-		return nil
+// cstr reads a NUL-terminated string from data[start:end], clipped to
+// the datagram length. The captured strings keep any trailing spaces;
+// only the NUL (and anything past it) is stripped.
+func cstr(data []byte, start, end int) string {
+	if start >= len(data) {
+		return ""
 	}
-	return net.IPv4(b[0], b[1], b[2], b[3])
-}
-
-// U32At returns the little-endian u32 at the given response offset, or 0
-// if out of range. The DLL output conversion reads u32 values at +0x3a
-// and +0x44 and a u16 at +0x3e; their meanings are UNVERIFIED.
-func (r *ServerRecord) U32At(off int) uint32 {
-	b := r.bytes(off, off+4)
-	if b == nil {
-		return 0
+	if end > len(data) {
+		end = len(data)
 	}
-	return binary.LittleEndian.Uint32(b)
-}
-
-// U16At is the little-endian u16 variant of U32At.
-func (r *ServerRecord) U16At(off int) uint16 {
-	b := r.bytes(off, off+2)
-	if b == nil {
-		return 0
+	b := data[start:end]
+	if i := bytes.IndexByte(b, 0); i >= 0 {
+		b = b[:i]
 	}
-	return binary.LittleEndian.Uint16(b)
+	return string(b)
 }
 
-func (r *ServerRecord) bytes(lo, hi int) []byte {
-	// Payload[i] corresponds to response byte 6+i.
-	if lo < ResponseHeaderLen || hi > MinResponseLen || lo > hi {
-		return nil
-	}
-	return r.Payload[lo-ResponseHeaderLen : hi-ResponseHeaderLen]
-}
-
-// ParseResponse validates a datagram the way the DLL does (type == 2,
-// cookie match) and converts it into a ServerRecord.
+// ParseResponse validates a datagram (type == 2, cookie match, full
+// 164-byte layout) and parses it into a ServerRecord.
 func ParseResponse(data []byte, cookie uint16) (*ServerRecord, error) {
 	if len(data) < 4 {
 		return nil, fmt.Errorf("%w: %d bytes", ErrShortResponse, len(data))
@@ -197,8 +177,14 @@ func ParseResponse(data []byte, cookie uint16) (*ServerRecord, error) {
 	if err != nil {
 		return nil, err
 	}
-	rec := &ServerRecord{Flag: 1, Checksum: csum}
-	copy(rec.Payload[:], data[ResponseHeaderLen:MinResponseLen])
+	rec := &ServerRecord{Checksum: csum}
+	rec.Name = cstr(data, offName, offMAC)
+	rec.MAC = net.HardwareAddr(append([]byte(nil), data[offMAC:offMAC+6]...))
+	rec.IP = net.IPv4(data[offIP], data[offIP+1], data[offIP+2], data[offIP+3])
+	rec.Version = cstr(data, offVersion, offUnknown52)
+	copy(rec.Unknown52[:], data[offUnknown52:offUnknown52+2])
+	rec.Manufacturer = cstr(data, offManufacturer, offModel)
+	rec.Model = cstr(data, offModel, ResponseLen)
 	rec.Raw = append([]byte(nil), data...)
 	return rec, nil
 }
@@ -213,10 +199,12 @@ type RawPacket struct {
 // Options controls a discovery run.
 type Options struct {
 	// Cookie is the SrchRuleCookie placed in the request and required
-	// in responses. See DefaultCookie for the caveat about its value.
+	// in responses. Zero selects DefaultCookie (0x9506): a real server
+	// never answers cookie 0 (verified on hardware), so 0 cannot be a
+	// meaningful explicit choice.
 	Cookie uint16
 	// Tail replaces request bytes +4..+87 (at most 84 bytes). The real
-	// content is UNVERIFIED; nil means all zeros.
+	// client sends all zeros; nil means all zeros.
 	Tail []byte
 	// Port is the destination port. Default DefaultPort (19540).
 	Port int
@@ -237,6 +225,9 @@ type Options struct {
 }
 
 func (o *Options) withDefaults() {
+	if o.Cookie == 0 {
+		o.Cookie = DefaultCookie
+	}
 	if o.Port == 0 {
 		o.Port = DefaultPort
 	}
@@ -264,8 +255,8 @@ type Result struct {
 // Discover sends the discovery request and collects responses,
 // following the DLL's retry shape: Rounds rounds, the collect timeout
 // growing by TimeoutStep each round up to MaxTimeout. Responses are
-// deduplicated by (checksum, payload), mirroring the DLL's duplicate
-// check in function 0x10002ec0.
+// deduplicated by (checksum, raw datagram); the DLL deduplicates its
+// records by the same locally computed checksum over the payload.
 func Discover(ctx context.Context, opts Options) (*Result, error) {
 	opts.withDefaults()
 	req, err := BuildRequest(opts.Cookie, opts.Tail)
@@ -358,25 +349,37 @@ func addPort(host string, port int) string {
 
 func containsRecord(list []*ServerRecord, rec *ServerRecord) bool {
 	for _, r := range list {
-		if r.Checksum == rec.Checksum && r.Payload == rec.Payload {
+		if r.Checksum == rec.Checksum && bytes.Equal(r.Raw, rec.Raw) {
 			return true
 		}
 	}
 	return false
 }
 
-// BuildFakeResponse builds a response datagram that ParseResponse
-// accepts, for testing the parser and the client. This is a synthetic
-// test fixture shaped by the parser's known offsets; it is NOT a
-// reproduction of a real device server's response.
-func BuildFakeResponse(cookie uint16, field24 []byte, mac []byte, ip net.IP) []byte {
-	resp := make([]byte, MinResponseLen)
+// BuildFakeResponse builds a 164-byte response datagram in the real
+// layout that ParseResponse accepts, for testing the parser and the
+// client. The field VALUES are synthetic; only the layout follows the
+// captured WN-G300TVGR response.
+func BuildFakeResponse(cookie uint16, name string, mac net.HardwareAddr, ip net.IP, version, manufacturer, model string) []byte {
+	resp := make([]byte, ResponseLen)
 	binary.BigEndian.PutUint16(resp[0:2], TypeResponse)
 	binary.BigEndian.PutUint16(resp[2:4], cookie)
-	copy(resp[0x24:0x34], field24)
-	if ip != nil {
-		copy(resp[0x26:0x2a], ip.To4())
+	putStr(resp, offName, offMAC, name)
+	if len(mac) == 6 {
+		copy(resp[offMAC:offMAC+6], mac)
 	}
-	copy(resp[0x38:0x3e], mac)
+	if ip4 := ip.To4(); ip4 != nil {
+		copy(resp[offIP:offIP+4], ip4)
+	}
+	putStr(resp, offVersion, offUnknown52, version)
+	resp[offUnknown52] = 0x80
+	resp[offUnknown52+1] = 0x83
+	putStr(resp, offManufacturer, offModel, manufacturer)
+	putStr(resp, offModel, ResponseLen, model)
 	return resp
+}
+
+// putStr copies s into data[start:end], leaving a NUL terminator.
+func putStr(data []byte, start, end int, s string) {
+	copy(data[start:end-1], s)
 }

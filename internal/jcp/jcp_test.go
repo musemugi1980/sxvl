@@ -1,24 +1,30 @@
 package jcp
 
 import (
+	"bytes"
+	"encoding/binary"
 	"net"
-	"strings"
 	"testing"
 	"time"
 )
 
-// fakeTransport records what was sent and replies with a canned chunk.
+// fakeTransport replies based on the request frame's type: it returns
+// the canned datagram registered for that type and records sends.
 type fakeTransport struct {
-	sent  []byte
-	reply []byte
+	sent    [][]byte
+	replies map[uint16][]byte
 }
 
 func (f *fakeTransport) Send(b []byte) error {
-	f.sent = append([]byte(nil), b...)
+	f.sent = append(f.sent, append([]byte(nil), b...))
 	return nil
 }
-func (f *fakeTransport) Receive() ([]byte, error) { return f.reply, nil }
-func (f *fakeTransport) Close() error             { return nil }
+func (f *fakeTransport) Receive() ([]byte, error) {
+	last := f.sent[len(f.sent)-1]
+	typ := binary.BigEndian.Uint16(last[0:2])
+	return f.replies[typ], nil
+}
+func (f *fakeTransport) Close() error { return nil }
 
 func TestVocabulary(t *testing.T) {
 	// Spot-check the commands the SXVL project cares about, copied
@@ -37,82 +43,152 @@ func TestVocabulary(t *testing.T) {
 	}
 }
 
-func TestDoFramingNone(t *testing.T) {
-	ft := &fakeTransport{reply: []byte("OK")}
-	c := &Client{T: ft} // FramingNone default
-	resp, err := c.Do("GET USB_DEVICE_LIST")
+// TestBuildRequestMatchesCapture: the frames we build must be
+// byte-identical to the official client's (events.txt [7] and [10]).
+func TestBuildRequestMatchesCapture(t *testing.T) {
+	got1, err := BuildRequest(TypeDeviceListFirst, 1, CmdGetUSBDeviceList)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(ft.sent) != "GET USB_DEVICE_LIST" {
-		t.Fatalf("sent = %q, want command as-is", ft.sent)
+	if want := mustHex(realJCPRequestType1Hex); !bytes.Equal(got1, want) {
+		t.Fatalf("type-1 frame differs from capture:\n got % x\nwant % x", got1, want)
 	}
-	if resp != "OK" {
-		t.Fatalf("resp = %q, want OK", resp)
+	got3, err := BuildRequest(TypeDeviceListNext, 1, CmdGetUSBDeviceList)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := mustHex(realJCPRequestType3Hex); !bytes.Equal(got3, want) {
+		t.Fatalf("type-3 frame differs from capture:\n got % x\nwant % x", got3, want)
+	}
+	if _, err := BuildRequest(7, 1, CmdGetUSBDeviceList); err == nil {
+		t.Fatal("expected error for type without confirmed trailer")
 	}
 }
 
-func TestDoFramingCRLF(t *testing.T) {
-	ft := &fakeTransport{reply: []byte("OK")}
-	c := &Client{T: ft, Framing: FramingCRLF}
-	if _, err := c.Do("POLLING"); err != nil {
+// TestParseResponseRealCapture parses the actual type-1 response
+// (events.txt [9]) and checks header words and the device record.
+func TestParseResponseRealCapture(t *testing.T) {
+	raw := mustHex(realJCPResponseType1Hex)
+	resp, err := ParseResponse(raw)
+	if err != nil {
 		t.Fatal(err)
 	}
-	if string(ft.sent) != "POLLING\r\n" {
-		t.Fatalf("sent = %q, want CRLF-terminated", ft.sent)
+	if resp.Type != 1 || resp.Word2 != 0 || resp.Word4 != 0 || resp.Word6 != 0x58 {
+		t.Fatalf("header = type %d words %d/%d/%d, want 1, 0/0/0x58",
+			resp.Type, resp.Word2, resp.Word4, resp.Word6)
+	}
+	if len(resp.Record) != RecordLen {
+		t.Fatalf("record len = %d, want %d", len(resp.Record), RecordLen)
+	}
+
+	dev, err := ParseDeviceRecord(resp.Record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dev.Empty() {
+		t.Fatal("type-1 record must not be empty")
+	}
+	if dev.Flag != 1 {
+		t.Fatalf("flag = %d, want 1", dev.Flag)
+	}
+	if dev.Path != "dev-001/005/0" {
+		t.Fatalf("path = %q, want %q", dev.Path, "dev-001/005/0")
+	}
+	if dev.Name != "I-O DATA DEVICE, INC. I-O DATA GV-DTX051" {
+		t.Fatalf("name = %q", dev.Name)
+	}
+	if dev.Unknown3C != ([2]byte{0x80, 0x83}) {
+		t.Fatalf("unknown3c = % x, want 80 83", dev.Unknown3C)
+	}
+	if dev.VID != 0x04bb || dev.PID != 0x053d {
+		t.Fatalf("vid:pid = %04x:%04x, want 04bb:053d", dev.VID, dev.PID)
+	}
+	if dev.Serial != "H11" {
+		t.Fatalf("serial = %q, want %q", dev.Serial, "H11")
+	}
+	if dev.Byte53 != 0xff {
+		t.Fatalf("byte53 = %#x, want 0xff", dev.Byte53)
 	}
 }
 
-// TestAgainstFakeTCPServer exercises DialTCP against an in-process
-// fake server. The fake's "OK: <cmd>" response format is invented for
-// the test; the real JCP response format is UNVERIFIED.
-func TestAgainstFakeTCPServer(t *testing.T) {
-	ln, err := net.Listen("tcp4", "127.0.0.1:0")
+// TestParseResponseType3Empty: the type-3 response (events.txt [11])
+// is the empty continuation page.
+func TestParseResponseType3Empty(t *testing.T) {
+	resp, err := ParseResponse(mustHex(realJCPResponseType3Hex))
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ln.Close()
-	go func() {
-		for {
-			conn, err := ln.Accept()
-			if err != nil {
-				return
-			}
-			go func(conn net.Conn) {
-				defer conn.Close()
-				buf := make([]byte, 1024)
-				n, err := conn.Read(buf)
-				if err != nil {
-					return
-				}
-				_, _ = conn.Write([]byte("OK: " + strings.TrimSpace(string(buf[:n]))))
-			}(conn)
-		}
-	}()
-
-	tr, err := DialTCP(ln.Addr().String(), 5*time.Second)
+	if resp.Type != 3 || resp.Word4 != 0x58 || resp.Word6 != 0 {
+		t.Fatalf("header = type %d words %d/%d/%d, want 3, 0/0x58/0",
+			resp.Type, resp.Word2, resp.Word4, resp.Word6)
+	}
+	dev, err := ParseDeviceRecord(resp.Record)
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer tr.Close()
-	c := &Client{T: tr}
-	resp, err := c.Do("GET USB_DEVICE_LIST")
-	if err != nil {
-		t.Fatal(err)
+	if !dev.Empty() {
+		t.Fatal("type-3 record must be empty")
 	}
-	if resp != "OK: GET USB_DEVICE_LIST" {
-		t.Fatalf("resp = %q", resp)
+	if _, err := ParseResponse(mustHex(realJCPResponseType3Hex)[:100]); err == nil {
+		t.Fatal("expected error for short response")
 	}
 }
 
-// TestAgainstFakeUDPServer exercises DialUDP against an in-process
-// fake server (same caveat as the TCP test). It skips when the sandbox
-// forbids UDP sends entirely (observed on the Muse VM: loopback
-// sendto returns EPERM).
+// TestGetUSBDeviceListFakeTransport drives the client with the real
+// captured responses: page 1 yields the GV-DTX051, page 3 is empty.
+func TestGetUSBDeviceListFakeTransport(t *testing.T) {
+	ft := &fakeTransport{replies: map[uint16][]byte{
+		TypeDeviceListFirst: mustHex(realJCPResponseType1Hex),
+		TypeDeviceListNext:  mustHex(realJCPResponseType3Hex),
+	}}
+	c := &Client{T: ft}
+	devs, err := c.GetUSBDeviceList()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(devs) != 1 {
+		t.Fatalf("devices = %d, want 1", len(devs))
+	}
+	if devs[0].VID != 0x04bb || devs[0].PID != 0x053d {
+		t.Fatalf("vid:pid = %04x:%04x", devs[0].VID, devs[0].PID)
+	}
+	// Both pages must have been requested with the captured frames.
+	if len(ft.sent) != 2 {
+		t.Fatalf("sent %d frames, want 2", len(ft.sent))
+	}
+	if !bytes.Equal(ft.sent[0], mustHex(realJCPRequestType1Hex)) ||
+		!bytes.Equal(ft.sent[1], mustHex(realJCPRequestType3Hex)) {
+		t.Fatal("sent frames differ from capture")
+	}
+}
+
+// TestBuildResponseRoundTrip: BuildResponse reproduces the captured
+// header patterns, so fake servers can answer realistically.
+func TestBuildResponseRoundTrip(t *testing.T) {
+	rec := mustHex(realJCPResponseType1Hex)[HeaderLen:]
+	got, err := BuildResponse(TypeDeviceListFirst, rec)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := mustHex(realJCPResponseType1Hex); !bytes.Equal(got, want) {
+		t.Fatal("type-1 BuildResponse differs from capture")
+	}
+	got, err = BuildResponse(TypeDeviceListNext, make([]byte, RecordLen))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := mustHex(realJCPResponseType3Hex); !bytes.Equal(got, want) {
+		t.Fatal("type-3 BuildResponse differs from capture")
+	}
+}
+
+// TestAgainstFakeUDPServer exercises DialUDP + GetUSBDeviceList
+// against an in-process fake server that answers with the captured
+// response datagrams. It skips when the sandbox forbids UDP sends
+// entirely (observed on the Muse VM: loopback sendto returns EPERM).
 func TestAgainstFakeUDPServer(t *testing.T) {
-	// Round-trip probe against the fake server below is done inside
-	// the test body setup order, so first check with a throwaway
-	// echo listener whether UDP round-trips work at all here.
+	// Probe UDP round-trip availability first (same pattern as the
+	// discovery tests).
 	echo, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 0})
 	if err != nil {
 		t.Skipf("UDP listen unavailable: %v", err)
@@ -139,11 +215,16 @@ func TestAgainstFakeUDPServer(t *testing.T) {
 	if _, err := probe.Receive(); err != nil {
 		t.Skipf("UDP round-trip unavailable in this environment: %v", err)
 	}
+
 	srv, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4(127, 0, 0, 1), Port: 0})
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer srv.Close()
+	replies := map[uint16][]byte{
+		TypeDeviceListFirst: mustHex(realJCPResponseType1Hex),
+		TypeDeviceListNext:  mustHex(realJCPResponseType3Hex),
+	}
 	go func() {
 		buf := make([]byte, 1024)
 		for {
@@ -151,7 +232,12 @@ func TestAgainstFakeUDPServer(t *testing.T) {
 			if err != nil {
 				return
 			}
-			_, _ = srv.WriteToUDP([]byte("OK: "+string(buf[:n])), from)
+			if n < 2 {
+				continue
+			}
+			if resp, ok := replies[binary.BigEndian.Uint16(buf[:2])]; ok {
+				_, _ = srv.WriteToUDP(resp, from)
+			}
 		}
 	}()
 
@@ -161,11 +247,11 @@ func TestAgainstFakeUDPServer(t *testing.T) {
 	}
 	defer tr.Close()
 	c := &Client{T: tr}
-	resp, err := c.Do("POLLING")
+	devs, err := c.GetUSBDeviceList()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if resp != "OK: POLLING" {
-		t.Fatalf("resp = %q", resp)
+	if len(devs) != 1 || devs[0].PID != 0x053d {
+		t.Fatalf("devices = %+v", devs)
 	}
 }

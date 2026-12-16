@@ -1,11 +1,12 @@
 // Command sxvl-discover is the M1 discovery client for SXUPTP
 // (SX Virtual Link) device servers.
 //
-// It sends the 88-byte discovery request (UDP broadcast to port 19540,
-// or unicast to --target addresses) and prints any server records that
-// answer, following the protocol shape recovered from Sxuptp.dll.
-// Bytes +4..+87 of the request are UNVERIFIED in the original protocol;
-// they default to zeros and can be replaced with --tail-hex.
+// It sends the 88-byte discovery request (UDP broadcast to port
+// 19540, or unicast to --target addresses) and prints the server
+// records that answer, in the real 164-byte response layout confirmed
+// against a WN-G300TVGR capture (see internal/discovery and
+// capture/FINDINGS.md). The default cookie 0x9506 is the value the
+// official client sends and the only one the server answers.
 //
 // Modes:
 //
@@ -38,12 +39,12 @@ func (s *stringList) Set(v string) error {
 
 func main() {
 	var (
-		cookieStr = flag.String("cookie", "0", "SrchRuleCookie (decimal or 0x-prefixed); the official client's value is UNVERIFIED")
+		cookieStr = flag.String("cookie", "0x9506", "SrchRuleCookie (decimal or 0x-prefixed); 0x9506 is the confirmed value the server answers")
 		port      = flag.Int("port", discovery.DefaultPort, "destination UDP port")
 		targets   stringList
 		rounds    = flag.Int("rounds", 2, "send/collect rounds")
 		timeout   = flag.Duration("timeout", 1000*time.Millisecond, "first round collect timeout (grows 500ms/round, cap 5s)")
-		tailHex   = flag.String("tail-hex", "", "hex for request bytes +4..+87 (max 84 bytes); default zeros (content UNVERIFIED)")
+		tailHex   = flag.String("tail-hex", "", "hex for request bytes +4..+87 (max 84 bytes); default zeros, which is what the official client sends")
 		listen    = flag.Duration("listen", 0, "listen-only mode: receive for this duration without sending")
 		dumpPath  = flag.String("dump", "", "write raw received datagrams to this file (u32be length-prefixed)")
 	)
@@ -103,13 +104,14 @@ func main() {
 	fmt.Printf("=== %d server record(s), %d datagram(s) dropped\n", len(res.Records), res.Dropped)
 	for i, rec := range res.Records {
 		fmt.Printf("[%d] from %v\n", i, rec.From)
-		fmt.Printf("    checksum : %#06x\n", rec.Checksum)
-		fmt.Printf("    field+0x24 (16B, meaning unverified): % x\n", rec.Field24())
-		fmt.Printf("    field+0x38 (6B, MAC-like, unverified): % x\n", rec.Field38())
-		fmt.Printf("    u32@+0x26 as IPv4 (unverified)      : %v\n", rec.IPGuess())
-		fmt.Printf("    u32@+0x3a=%#010x  u16@+0x3e=%#06x  u32@+0x44=%#010x (unverified)\n",
-			rec.U32At(0x3a), rec.U16At(0x3e), rec.U32At(0x44))
-		fmt.Printf("    payload  : % x\n", rec.Payload)
+		fmt.Printf("    name         : %q\n", rec.Name)
+		fmt.Printf("    model        : %q\n", rec.Model)
+		fmt.Printf("    manufacturer : %q\n", rec.Manufacturer)
+		fmt.Printf("    version      : %q\n", rec.Version)
+		fmt.Printf("    ip           : %v\n", rec.IP)
+		fmt.Printf("    mac          : %v\n", rec.MAC)
+		fmt.Printf("    unknown +0x52: % x (uninterpreted)\n", rec.Unknown52)
+		fmt.Printf("    checksum     : %#06x (client-local dedup hash, not a wire field)\n", rec.Checksum)
 	}
 }
 

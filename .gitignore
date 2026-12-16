@@ -10,3 +10,10 @@ analysis/venv/
 # Raw packet dumps produced by sxvl-discover --dump
 *.bin
 *.dump
+
+# Python venv used for capture analysis (regenerable)
+capture/venv/
+
+# Raw capture data (kept outside the repository)
+*.pcap
+*.pcapng
