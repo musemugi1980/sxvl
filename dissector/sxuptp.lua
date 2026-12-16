@@ -32,6 +32,21 @@
 --                       +0x3e VID u16be, +0x40 PID u16be,
 --                       +0x42 serial candidate ("H11"), +0x53 0xff.
 --
+-- Connect sequence (2026-12-16, ../capture/CONNECT_FINDINGS.md):
+--   EXEC SCANNER CONNECT:/DISCONNECT: use the JCP framing with a
+--   binary argument block after the colon (0x01, 0x06, server MAC,
+--   client IPv4, device path; CONNECT adds "LT" 0x02 + keep-alive
+--   UDP port u16be). Type-1 EXEC requests are 510 bytes with the
+--   +0x54 field 00 00 02 00; type-3 are 88 bytes with 00 03 02 00.
+--   Type-1 EXEC responses carry "OK" in the record and the value 3
+--   at +0x06 (type 3: value 3 at +0x04, empty record).
+--   The USB session itself runs on TCP 19540 (second protocol
+--   below): 22-byte control requests {type 1, seq, flag 1, const
+--   0x0500, const 0x0201, setup length 8, setup packet with
+--   big-endian wValue/wIndex and zeroed wLength, real wLength
+--   u16be at +0x14} and responses {type 1, seq echo, 0, 0, data
+--   length u16be, data in genuine USB byte order}.
+--
 -- NOTE: this VM has no lua/luac, so this file is syntax-checked by
 -- eye only. Verify on the first Wireshark run.
 
@@ -64,13 +79,24 @@ local f_vid     = ProtoField.uint16("jcp.dev.vid", "VID (+0x3e)", base.HEX)
 local f_pid     = ProtoField.uint16("jcp.dev.pid", "PID (+0x40)", base.HEX)
 local f_serial  = ProtoField.string("jcp.dev.serial", "Serial candidate (+0x42)")
 local f_byte53  = ProtoField.uint8("jcp.dev.byte53", "Record byte (+0x53, uninterpreted)", base.HEX)
+-- EXEC SCANNER argument fields
+local f_exarg0  = ProtoField.uint8("jcp.exec.arg0", "EXEC arg +0 (const 0x01, uninterpreted)", base.HEX)
+local f_exarg1  = ProtoField.uint8("jcp.exec.arg1", "EXEC arg +1 (const 0x06, uninterpreted)", base.HEX)
+local f_exmac   = ProtoField.ether("jcp.exec.mac", "EXEC server MAC (arg +2)")
+local f_exip    = ProtoField.ipv4("jcp.exec.clientip", "EXEC client IPv4 (arg +8)")
+local f_expath  = ProtoField.string("jcp.exec.path", "EXEC device path (arg +12)")
+local f_exlt    = ProtoField.string("jcp.exec.lt", "EXEC keep-alive tag \"LT\"")
+local f_exlt2   = ProtoField.uint8("jcp.exec.lt2", "EXEC keep-alive byte (const 0x02, uninterpreted)", base.HEX)
+local f_exkap   = ProtoField.uint16("jcp.exec.kaport", "EXEC keep-alive UDP port", base.DEC)
 
 p_sxuptp.fields = { f_type, f_cookie, f_seq, f_tail,
                     f_name, f_mac, f_ip, f_version, f_unk52, f_maker,
                     f_model, f_rest,
                     f_cmd, f_trailer, f_word4, f_word6, f_record,
                     f_devflag, f_devpath, f_devname, f_devunk, f_vid,
-                    f_pid, f_serial, f_byte53 }
+                    f_pid, f_serial, f_byte53,
+                    f_exarg0, f_exarg1, f_exmac, f_exip, f_expath,
+                    f_exlt, f_exlt2, f_exkap }
 
 local type_names = {
     [1] = "JCP type 1",
@@ -94,15 +120,56 @@ local function dissect_discovery_response(tree, buf)
     if len > 0x74 then tree:add(f_model, buf(0x74, len - 0x74)) end
 end
 
+-- EXEC SCANNER ...: the command string is followed by a binary
+-- argument block instead of a NUL. Find the command's colon (the
+-- command text itself contains no other ':'), then decode the
+-- arguments relative to it.
+local function dissect_jcp_exec(tree, buf, len)
+    local colon = nil
+    for i = 4, len - 1 do
+        if buf(i, 1):uint() == 0x3a then colon = i break end
+    end
+    if colon == nil then
+        tree:add(f_rest, buf(4, len - 4))
+        return
+    end
+    tree:add(f_cmd, buf(4, colon - 4 + 1))
+    local a = colon + 1 -- argument block start
+    if len < a + 12 then return end
+    tree:add(f_exarg0, buf(a, 1))
+    tree:add(f_exarg1, buf(a + 1, 1))
+    tree:add(f_exmac, buf(a + 2, 6))
+    tree:add(f_exip, buf(a + 8, 4))
+    -- Device path: NUL-terminated, starting at a+12.
+    local pend = a + 12
+    while pend < len and buf(pend, 1):uint() ~= 0 do pend = pend + 1 end
+    tree:add(f_expath, buf(a + 12, pend - (a + 12)))
+    -- CONNECT only: "LT" 0x02 + keep-alive port right after the NUL.
+    local lt = pend + 1
+    if len >= lt + 5 and buf(lt, 2):string() == "LT" then
+        tree:add(f_exlt, buf(lt, 2))
+        tree:add(f_exlt2, buf(lt + 2, 1))
+        tree:add(f_exkap, buf(lt + 3, 2))
+    end
+    if len >= 0x58 then
+        tree:add(f_trailer, buf(0x54, 4))
+    end
+end
+
 local function dissect_jcp(tree, buf)
     local len = buf:len()
     -- +0x02 is the request seq; in responses it is an uninterpreted
     -- header word (0 in the capture). Same field either way.
     tree:add(f_seq, buf(2, 2))
-    if len == 88 then
-        -- Request frame: command string at +4, trailer at +0x54.
-        tree:add(f_cmd, buf(4, 0x54 - 4))
-        tree:add(f_trailer, buf(0x54, 4))
+    if len == 88 or len == 510 then
+        -- Request frame. EXEC frames carry binary arguments after
+        -- the command colon; GET frames are NUL-terminated text.
+        if len >= 8 and buf(4, 4):string() == "EXEC" then
+            dissect_jcp_exec(tree, buf, len)
+        else
+            tree:add(f_cmd, buf(4, 0x54 - 4))
+            tree:add(f_trailer, buf(0x54, 4))
+        end
     elseif len >= 520 then
         -- Response: remaining header words, then the record at +8.
         tree:add(f_word4, buf(4, 2))
@@ -154,9 +221,57 @@ function p_sxuptp.dissector(buf, pinfo, tree)
     end
 end
 
--- Registration: everything confirmed runs on UDP 19540. The old
--- text-heuristic JCP registration on 19541 is gone: 19541 is closed
--- on the WN-G300TVGR, and the real framing carries a binary header,
--- so raw-text matching at offset 0 never applied.
+-- TCP 19540: the SXUPTP session's control-transfer framing.
+-- Decoded per segment; TCP stream reassembly/desegmentation is
+-- left to Wireshark's TCP layer preferences, so a frame split
+-- across segments will decode partially. Requests are 22 bytes
+-- (flag word +0x04 = 1); responses are a 10-byte header plus data
+-- (flag = 0, data length at +0x08).
+local p_sxuptp_tcp = Proto("sxuptp_tcp", "SXUPTP Session (TCP)")
+
+local f_ttype   = ProtoField.uint16("sxuptp_tcp.type", "Type", base.DEC)
+local f_tseq    = ProtoField.uint16("sxuptp_tcp.seq", "Seq", base.DEC)
+local f_tflag   = ProtoField.uint16("sxuptp_tcp.flag", "Flag (+0x04: 1=request, 0=response)", base.DEC)
+local f_tword6  = ProtoField.uint16("sxuptp_tcp.word6", "Word +0x06 (request const 0x0500, uninterpreted)", base.HEX)
+local f_tword8  = ProtoField.uint16("sxuptp_tcp.word8", "Word +0x08 (request const 0x0201 / response data length)", base.HEX)
+local f_tsetupl = ProtoField.uint16("sxuptp_tcp.setuplen", "Setup length (+0x0a)", base.DEC)
+local f_tsetup  = ProtoField.bytes("sxuptp_tcp.setup", "USB setup packet (wValue/wIndex big-endian, wLength zeroed)")
+local f_twlen   = ProtoField.uint16("sxuptp_tcp.wlength", "Real wLength (+0x14)", base.DEC)
+local f_tdata   = ProtoField.bytes("sxuptp_tcp.data", "Data (genuine USB byte order)")
+
+p_sxuptp_tcp.fields = { f_ttype, f_tseq, f_tflag, f_tword6, f_tword8,
+                        f_tsetupl, f_tsetup, f_twlen, f_tdata }
+
+function p_sxuptp_tcp.dissector(buf, pinfo, tree)
+    local len = buf:len()
+    if len < 10 then return end
+    if buf(0, 2):uint() ~= 1 then return end
+
+    pinfo.cols.protocol = "SXUPTP-TCP"
+    local flag = buf(4, 2):uint()
+    pinfo.cols.info = (flag == 1) and "Control request" or "Control response"
+
+    local subtree = tree:add(p_sxuptp_tcp, buf(), "SXUPTP Session (TCP)")
+    subtree:add(f_ttype, buf(0, 2))
+    subtree:add(f_tseq, buf(2, 2))
+    subtree:add(f_tflag, buf(4, 2))
+    subtree:add(f_tword6, buf(6, 2))
+    subtree:add(f_tword8, buf(8, 2))
+    if flag == 1 and len >= 22 then
+        subtree:add(f_tsetupl, buf(10, 2))
+        subtree:add(f_tsetup, buf(12, 8))
+        subtree:add(f_twlen, buf(20, 2))
+    elseif flag == 0 and len > 10 then
+        subtree:add(f_tdata, buf(10, len - 10))
+    end
+end
+
+-- Registration: everything confirmed runs on port 19540 (UDP for
+-- discovery/JCP, TCP for the session). The old text-heuristic JCP
+-- registration on 19541 is gone: 19541 is closed on the
+-- WN-G300TVGR, and the real framing carries a binary header, so
+-- raw-text matching at offset 0 never applied.
 local udp_table = DissectorTable.get("udp.port")
 udp_table:add(19540, p_sxuptp)
+local tcp_table = DissectorTable.get("tcp.port")
+tcp_table:add(19540, p_sxuptp_tcp)

@@ -229,6 +229,7 @@ const (
 	devOffFlag      = 0x00 // 1 byte (0x01 in the capture)
 	devOffPath      = 0x01 // NUL-terminated, e.g. "dev-001/005/0"
 	devOffName      = 0x0f // NUL-terminated device name
+	devOffInUseBy   = 0x38 // 4 bytes: IPv4 of the client using the device
 	devOffUnknown3C = 0x3c // 2 bytes, uninterpreted (80 83 in the capture)
 	devOffVID       = 0x3e // u16be
 	devOffPID       = 0x40 // u16be
@@ -247,7 +248,13 @@ type Device struct {
 	PID       uint16  // +0x40, big-endian u16 (0x053d in the capture)
 	Serial    string  // +0x42, serial-number candidate ("H11" in the capture)
 	Byte53    byte    // +0x53, uninterpreted (0xff in the capture)
-	Raw       []byte  // the full 512-byte record
+	// InUseBy is the IPv4 address at +0x38 of the client currently
+	// using the device, or 0.0.0.0 when free. Confirmed by the
+	// connect/disconnect captures (capture/CONNECT_FINDINGS.md §7):
+	// it held the official client's address while connected and was
+	// zero before connect and after disconnect, in all 7 samples.
+	InUseBy net.IP
+	Raw     []byte // the full 512-byte record
 }
 
 // Empty reports whether the record is the all-zero page the server
@@ -279,6 +286,8 @@ func ParseDeviceRecord(rec []byte) (*Device, error) {
 	dev.PID = binary.BigEndian.Uint16(rec[devOffPID : devOffPID+2])
 	dev.Serial = cstr(rec, devOffSerial, RecordLen)
 	dev.Byte53 = rec[devOffByte53]
+	dev.InUseBy = net.IPv4(rec[devOffInUseBy], rec[devOffInUseBy+1],
+		rec[devOffInUseBy+2], rec[devOffInUseBy+3])
 	return dev, nil
 }
 
@@ -330,6 +339,12 @@ func (c *Client) Do(msgType uint16, command string) (*Response, error) {
 	if err != nil {
 		return nil, err
 	}
+	return c.roundTripFrame(frame, msgType)
+}
+
+// roundTripFrame sends one pre-built frame and parses the single
+// response datagram, checking its type word.
+func (c *Client) roundTripFrame(frame []byte, msgType uint16) (*Response, error) {
 	if err := c.T.Send(frame); err != nil {
 		return nil, fmt.Errorf("jcp: send: %w", err)
 	}

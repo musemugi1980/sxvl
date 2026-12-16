@@ -17,3 +17,6 @@ capture/venv/
 # Raw capture data (kept outside the repository)
 *.pcap
 *.pcapng
+
+# Windows verification builds (delivered out-of-band)
+dist-win/
