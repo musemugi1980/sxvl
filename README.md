@@ -20,7 +20,7 @@ Transport バックエンドとして組み込み、ルーター越しに録画�
 | M1 | サーバー発見（UDP 19540、cookie 0x9506、164B 応答パース） | ✅ 実機検証済み |
 | M2 | JCP デバイス一覧、`EXEC SCANNER CONNECT/DISCONNECT`、KA キープアライブ | ✅ 実機検証済み |
 | M3 | TCP 19540 制御転送（GET_DESCRIPTOR 等） | 実装済み（フィクスチャ一致）、実機未実行 |
-| M3 | バルク／インタラプト転送 | ❌ 未採取（ストリーミング中のキャプチャが必要） |
+| M3 | バルク／インタラプト転送 | ✅ 実装済み（実録画キャプチャから確定、フィクスチャ一致） |
 | M4 | recgvmvpfz Transport バックエンド化 | 未着手 |
 
 検証環境: WN-G300TVGR (192.0.2.199) + GV-DTX051、Linux (LAN 内のマシン) および
@@ -83,5 +83,5 @@ GOOS=windows GOARCH=amd64 go build -o sxvl-connect.exe ./cmd/sxvl-connect
 ## 注意
 
 - 個人の研究用実装であり、silex technology 公式のソフトウェアではない
-- バルク転送が未実装のため、現時点ではチューナーの映像ストリームは流せない
-  （掴む／離す、と制御転送の枠組みまで）
+- 転送層は一通り実装済みだが、sxvl 単体でチューナーを駆動する CLI はまだない
+  （M4 の recgvmvpfz バックエンド化で実機 end-to-end を確認する）
