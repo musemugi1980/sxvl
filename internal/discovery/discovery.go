@@ -18,7 +18,12 @@
 //   - The cookie is validated by the server: with any other cookie the
 //     WN-G300TVGR stays silent (verified on hardware 2026-12-16).
 //     Destination may be broadcast or unicast; the source port is
-//     ephemeral.
+//     ephemeral. Broadcast discovery sends from every usable IPv4
+//     interface (one bound socket per interface address, to the
+//     subnet-directed broadcast and to 255.255.255.255), because a
+//     single wildcard socket only broadcasts on the default-route
+//     interface and misses servers on other segments of a
+//     multi-homed machine.
 //   - Response: a single 164-byte datagram, type 2 at +0, cookie echoed
 //     at +2, then NUL-terminated string fields and fixed fields:
 //     server name at +0x24, MAC at +0x38, IPv4 at +0x42, firmware
@@ -139,6 +144,12 @@ type ServerRecord struct {
 	Checksum     uint16           // DLL-local dedup hash; not a wire field
 	Raw          []byte           // full response datagram as received
 	From         *net.UDPAddr     // sender, if received over the network
+	// ViaInterface and ViaIP identify the local interface a broadcast
+	// response arrived on (interface name and our own address on it).
+	// They are empty for unicast discovery, where a single wildcard
+	// socket is used and the receiving interface is not tracked.
+	ViaInterface string
+	ViaIP        net.IP
 }
 
 // cstr reads a NUL-terminated string from data[start:end], clipped to
@@ -194,6 +205,9 @@ func ParseResponse(data []byte, cookie uint16) (*ServerRecord, error) {
 type RawPacket struct {
 	From *net.UDPAddr
 	Data []byte
+	// ViaInterface / ViaIP: see ServerRecord. Empty for unicast.
+	ViaInterface string
+	ViaIP        net.IP
 }
 
 // Options controls a discovery run.
@@ -210,7 +224,12 @@ type Options struct {
 	Port int
 	// Targets, if non-empty, are unicast destinations ("IP" or "IP:port")
 	// mirroring the DLL's caller-supplied address list. If empty, the
-	// request is broadcast to 255.255.255.255.
+	// request is broadcast from EVERY usable IPv4 interface (see
+	// ListIPv4Interfaces): one socket per interface address, sending
+	// to that subnet's directed broadcast and to 255.255.255.255, so
+	// servers on any attached segment are found even on multi-homed
+	// machines. Records then carry the receiving interface in their
+	// ViaInterface/ViaIP fields.
 	Targets []string
 	// Rounds is the number of send/collect rounds. Default 2
 	// (the EnumDeviceServers value).
@@ -255,14 +274,29 @@ type Result struct {
 // Discover sends the discovery request and collects responses,
 // following the DLL's retry shape: Rounds rounds, the collect timeout
 // growing by TimeoutStep each round up to MaxTimeout. Responses are
-// deduplicated by (checksum, raw datagram); the DLL deduplicates its
-// records by the same locally computed checksum over the payload.
+// deduplicated by server identity (see sameServer); the DLL
+// deduplicates its records by its locally computed checksum over the
+// payload.
+//
+// With Options.Targets set, a single wildcard socket unicasts to the
+// targets (the DLL's caller-supplied address list mode). Without
+// targets, discovery broadcasts from every usable IPv4 interface
+// (discoverBroadcast), so multi-homed machines are fully covered.
 func Discover(ctx context.Context, opts Options) (*Result, error) {
 	opts.withDefaults()
 	req, err := BuildRequest(opts.Cookie, opts.Tail)
 	if err != nil {
 		return nil, err
 	}
+	if len(opts.Targets) > 0 {
+		return discoverUnicast(ctx, opts, req)
+	}
+	return discoverBroadcast(ctx, opts, req)
+}
+
+// discoverUnicast is the original single-socket path used when
+// explicit targets are given.
+func discoverUnicast(ctx context.Context, opts Options, req []byte) (*Result, error) {
 	conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4zero, Port: 0})
 	if err != nil {
 		return nil, fmt.Errorf("discovery: listen: %w", err)
@@ -325,6 +359,149 @@ func Discover(ctx context.Context, opts Options) (*Result, error) {
 	return res, nil
 }
 
+// broadcastSocket is one sending/receiving socket of a broadcast
+// discovery run, bound to one interface address so the request
+// provably leaves on that interface and its responses come back to
+// the same socket.
+type broadcastSocket struct {
+	conn  *net.UDPConn
+	name  string // interface name ("" on the wildcard fallback socket)
+	local net.IP // our address on that interface (nil on the fallback)
+	dests []*net.UDPAddr
+}
+
+// openBroadcastSockets opens one UDP socket per usable IPv4 interface
+// address, each with its subnet's directed broadcast (when known)
+// plus the global broadcast as destinations. An interface whose
+// socket cannot be opened is skipped; only if no interface socket
+// could be opened at all does it fall back to the pre-multi-interface
+// behaviour, a single wildcard socket sending to 255.255.255.255.
+func openBroadcastSockets(opts Options) ([]*broadcastSocket, error) {
+	global := &net.UDPAddr{IP: net.ParseIP(broadcastAddr), Port: opts.Port}
+	var socks []*broadcastSocket
+	if ifaces, err := ListIPv4Interfaces(); err == nil {
+		for _, ia := range ifaces {
+			conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: ia.IP, Port: 0})
+			if err != nil {
+				continue
+			}
+			s := &broadcastSocket{conn: conn, name: ia.Name, local: ia.IP}
+			if db := DirectedBroadcast(ia.Network); db != nil && !db.Equal(global.IP) {
+				s.dests = append(s.dests, &net.UDPAddr{IP: db, Port: opts.Port})
+			}
+			s.dests = append(s.dests, global)
+			socks = append(socks, s)
+		}
+	}
+	if len(socks) == 0 {
+		conn, err := net.ListenUDP("udp4", &net.UDPAddr{IP: net.IPv4zero, Port: 0})
+		if err != nil {
+			return nil, fmt.Errorf("discovery: listen: %w", err)
+		}
+		socks = append(socks, &broadcastSocket{conn: conn, dests: []*net.UDPAddr{global}})
+	}
+	return socks, nil
+}
+
+// incoming is one datagram received on a broadcastSocket, tagged
+// with the interface it arrived on.
+type incoming struct {
+	data []byte
+	from *net.UDPAddr
+	via  *broadcastSocket
+}
+
+// discoverBroadcast broadcasts the request from every usable IPv4
+// interface and collects the responses, tagging each record with the
+// interface it arrived on. Per-destination send errors are tolerated
+// (one unreachable segment must not sink the whole run); an error is
+// returned only if not a single send succeeded.
+func discoverBroadcast(ctx context.Context, opts Options, req []byte) (*Result, error) {
+	socks, err := openBroadcastSockets(opts)
+	if err != nil {
+		return nil, err
+	}
+	done := make(chan struct{})
+	defer close(done)
+	for _, s := range socks {
+		defer s.conn.Close()
+	}
+	ch := make(chan incoming, 256)
+	for _, s := range socks {
+		go func(s *broadcastSocket) {
+			buf := make([]byte, 2048)
+			for {
+				n, from, err := s.conn.ReadFromUDP(buf)
+				if err != nil {
+					return // socket closed
+				}
+				pkt := incoming{data: append([]byte(nil), buf[:n]...), from: from, via: s}
+				select {
+				case ch <- pkt:
+				case <-done:
+					return
+				}
+			}
+		}(s)
+	}
+
+	res := &Result{}
+	sent := 0
+	var lastSendErr error
+	timeout := opts.InitialTimeout
+	for round := 0; round < opts.Rounds; round++ {
+		if err := ctx.Err(); err != nil {
+			return res, err
+		}
+		for _, s := range socks {
+			for _, d := range s.dests {
+				if _, err := s.conn.WriteToUDP(req, d); err != nil {
+					lastSendErr = err
+					continue
+				}
+				sent++
+			}
+		}
+		timer := time.NewTimer(timeout)
+	collect:
+		for {
+			select {
+			case pkt := <-ch:
+				res.Raw = append(res.Raw, RawPacket{
+					From:         pkt.from,
+					Data:         pkt.data,
+					ViaInterface: pkt.via.name,
+					ViaIP:        pkt.via.local,
+				})
+				rec, err := ParseResponse(pkt.data, opts.Cookie)
+				if err != nil {
+					res.Dropped++
+					continue
+				}
+				rec.From = pkt.from
+				rec.ViaInterface = pkt.via.name
+				rec.ViaIP = pkt.via.local
+				if !containsRecord(res.Records, rec) {
+					res.Records = append(res.Records, rec)
+				}
+			case <-timer.C:
+				break collect
+			case <-ctx.Done():
+				timer.Stop()
+				return res, ctx.Err()
+			}
+		}
+		timeout += opts.TimeoutStep
+		if timeout > opts.MaxTimeout {
+			timeout = opts.MaxTimeout
+		}
+	}
+	if sent == 0 && lastSendErr != nil {
+		return res, fmt.Errorf("discovery: broadcast send failed on every interface: %w", lastSendErr)
+	}
+	return res, nil
+}
+
 func resolveDests(opts Options) ([]*net.UDPAddr, error) {
 	if len(opts.Targets) == 0 {
 		return []*net.UDPAddr{{IP: net.ParseIP(broadcastAddr), Port: opts.Port}}, nil
@@ -347,9 +524,30 @@ func addPort(host string, port int) string {
 	return net.JoinHostPort(host, fmt.Sprint(port))
 }
 
+// sameServer reports whether two records describe the same device
+// server. A server that answers the same request several times —
+// multiple rounds, or the same broadcast heard on two interfaces of
+// a multi-homed machine — must collapse into one record. Identity is
+// the server's own coordinates: equal advertised IPv4 addresses, or
+// equal MAC addresses, mean the same server. The historical fallback
+// (equal DLL checksum over an identical raw datagram) is kept for
+// records whose parsed fields are somehow incomplete.
+func sameServer(a, b *ServerRecord) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	if a.IP != nil && b.IP != nil && a.IP.Equal(b.IP) {
+		return true
+	}
+	if len(a.MAC) > 0 && len(b.MAC) > 0 && bytes.Equal(a.MAC, b.MAC) {
+		return true
+	}
+	return a.Checksum == b.Checksum && bytes.Equal(a.Raw, b.Raw)
+}
+
 func containsRecord(list []*ServerRecord, rec *ServerRecord) bool {
 	for _, r := range list {
-		if r.Checksum == rec.Checksum && bytes.Equal(r.Raw, rec.Raw) {
+		if sameServer(r, rec) {
 			return true
 		}
 	}

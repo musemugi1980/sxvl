@@ -2,11 +2,14 @@
 // (SX Virtual Link) device servers.
 //
 // It sends the 88-byte discovery request (UDP broadcast to port
-// 19540, or unicast to --target addresses) and prints the server
-// records that answer, in the real 164-byte response layout confirmed
-// against a WN-G300TVGR capture (see internal/discovery and
-// capture/FINDINGS.md). The default cookie 0x9506 is the value the
-// official client sends and the only one the server answers.
+// 19540 from every IPv4 interface, or unicast to --target addresses)
+// and prints the server records that answer, in the real 164-byte
+// response layout confirmed against a WN-G300TVGR capture (see
+// internal/discovery and capture/FINDINGS.md). The default cookie
+// 0x9506 is the value the official client sends and the only one the
+// server answers. Broadcast records show the interface each answer
+// arrived on ("via <iface> (<local ip>)"), which matters on
+// multi-homed machines.
 //
 // Modes:
 //
@@ -95,7 +98,7 @@ func main() {
 	}
 
 	for _, p := range res.Raw {
-		fmt.Printf("--- %d bytes from %v\n", len(p.Data), p.From)
+		fmt.Printf("--- %d bytes from %v%s\n", len(p.Data), p.From, viaSuffix(p.ViaInterface, p.ViaIP))
 		fmt.Print(hexdump(p.Data))
 		if dump != nil {
 			writeDump(dump, p.Data)
@@ -104,6 +107,9 @@ func main() {
 	fmt.Printf("=== %d server record(s), %d datagram(s) dropped\n", len(res.Records), res.Dropped)
 	for i, rec := range res.Records {
 		fmt.Printf("[%d] from %v\n", i, rec.From)
+		if rec.ViaInterface != "" {
+			fmt.Printf("    via          : %s (%v)\n", rec.ViaInterface, rec.ViaIP)
+		}
 		fmt.Printf("    name         : %q\n", rec.Name)
 		fmt.Printf("    model        : %q\n", rec.Model)
 		fmt.Printf("    manufacturer : %q\n", rec.Manufacturer)
@@ -113,6 +119,16 @@ func main() {
 		fmt.Printf("    unknown +0x52: % x (uninterpreted)\n", rec.Unknown52)
 		fmt.Printf("    checksum     : %#06x (client-local dedup hash, not a wire field)\n", rec.Checksum)
 	}
+}
+
+// viaSuffix renders " via <iface> (<local ip>)" for datagrams and
+// records received during broadcast discovery, or "" when the
+// receiving interface is unknown (unicast mode).
+func viaSuffix(iface string, ip net.IP) string {
+	if iface == "" {
+		return ""
+	}
+	return fmt.Sprintf(" via %s (%v)", iface, ip)
 }
 
 func runListen(port int, dur time.Duration, dump *os.File) error {
