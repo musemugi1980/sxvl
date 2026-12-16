@@ -257,7 +257,58 @@ type Conn struct {
 // ("IP:port"; port is DefaultPort in practice). Claiming the device
 // first (JCP EXEC SCANNER CONNECT:) is the caller's job.
 func Dial(addr string, timeout time.Duration) (*Conn, error) {
-	conn, err := net.DialTimeout("tcp4", addr, timeout)
+	conn, err := dialTCP(addr, timeout, 0)
+	if err != nil {
+		return nil, err
+	}
+	return &Conn{conn: conn, devAddr: defaultDeviceAddress}, nil
+}
+
+// dialRetryInterval is the pause between TCP dial attempts in
+// dialTCP's retry mode.
+const dialRetryInterval = 200 * time.Millisecond
+
+// dialTCP dials addr once, or — when budget > 0 — keeps retrying
+// every dialRetryInterval until the budget elapses. The retry mode
+// exists because the WN-G300TVGR does not listen on TCP 19540
+// until it has processed an EXEC SCANNER CONNECT: and sent its
+// device-info packet (about 300 ms later, capture/
+// CONNECT_FINDINGS.md §1): a dial issued the moment the EXEC
+// returns is refused even though the claim succeeded. timeout is
+// the per-attempt dial timeout.
+func dialTCP(addr string, timeout time.Duration, budget time.Duration) (net.Conn, error) {
+	if budget <= 0 {
+		return net.DialTimeout("tcp4", addr, timeout)
+	}
+	deadline := time.Now().Add(budget)
+	var lastErr error
+	attempts := 0
+	for {
+		attempts++
+		conn, err := net.DialTimeout("tcp4", addr, timeout)
+		if err == nil {
+			return conn, nil
+		}
+		lastErr = err
+		remain := time.Until(deadline)
+		if remain <= 0 {
+			break
+		}
+		if remain > dialRetryInterval {
+			remain = dialRetryInterval
+		}
+		time.Sleep(remain)
+	}
+	return nil, fmt.Errorf("session: dial %s: still failing after %d attempt(s) over %s: %w",
+		addr, attempts, budget, lastErr)
+}
+
+// DialRetry is like Dial, but retries a refused connection for up
+// to budget before giving up (see dialTCP for why). Use it right
+// after claiming a device, when the server's TCP listener may not
+// be up yet.
+func DialRetry(addr string, timeout time.Duration, budget time.Duration) (*Conn, error) {
+	conn, err := dialTCP(addr, timeout, budget)
 	if err != nil {
 		return nil, err
 	}

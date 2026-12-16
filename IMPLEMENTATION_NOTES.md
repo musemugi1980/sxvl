@@ -489,3 +489,50 @@ git コミットはしていない。
 - 実機への接続試行 (自前クライアントで EXEC → TCP →
   列挙 → 録画まで通す) は未実施。次は recgvmvpfz への
   Transport 組み込みが本線。
+
+---
+
+# 第6段階: 接続姿勢の修正 (UDP 19540 バインド + 情報パケット待ち + TCP リトライ)
+
+recgvmvpfz バックエンド経由の実機 probe (LAN 内のマシン → WN-G300TVGR)
+が、発見・一覧・EXEC CONNECT を通過したのに TCP 19540 で
+connection refused になった件への対応。公式クライアントの接続
+シーケンス (CONNECT_FINDINGS.md §1) との差は 2 点だった:
+
+1. 公式は自側 UDP 19540 にバインドしたソケットを持つ。サーバーは
+   EXEC の約 300ms 後にデバイス情報パケット (1024 バイト) を
+   そのポートへ送る。エフェメラルしか持たないクライアントは
+   パケットを受け取れない (OS が ICMP port-unreachable を返す)。
+2. サーバーの TCP リスナは情報パケット送信後に開くとみられ、
+   EXEC 直後のダイヤルは早すぎて拒否される。
+
+## 変更 (internal/jcp, internal/session)
+
+- `jcp/deviceinfo.go` (新規): 情報パケットのパース/構築。
+  ワードスワップされたデバイス/コンフィギュレーション記述子を
+  正規形 (USB リトルエンディアン) に戻す。実キャプチャ [8] の
+  フィクスチャで、TCP 列挙の記述子とバイト一致することを固定。
+- `jcp/claim.go` (新規): `Claim` — 経路の送信元 IP で UDP 19540
+  にバインドした (未接続) ソケットで JCP を話す。情報パケットは
+  送信元ポートがエフェメラルなため、接続済みソケットでは
+  受けられないのが未接続の理由。受信振り分けで情報パケットを
+  JCP 応答と分離し、`WaitDeviceInfo(timeout)` で待てる。
+  バインド失敗時は「他の SXVL クライアントが使用中の可能性」
+  を含むエラーにする。
+- `session.dialTCP` / `DialRetry`: TCP ダイヤルを 200ms 間隔で
+  budget までリトライする形を追加 (Dial は従来どおり単発)。
+
+sxvl-connect CLI (JCP のみ、エフェメラル) の動作は変更なし。
+recgvmvpfz 側は internal/sxvl へ同内容を取り込み、sxvldev の
+Open が Claim → 情報パケット待ち → DialMuxRetry の順に進むよう
+変更 (エンドポイントは情報パケットの記述子を正とし、
+GET_DESCRIPTOR は予備経路)。
+
+## テスト (第6段階)
+
+`go build ./... && go vet ./... && go test ./... -count=1`:
+全パッケージ PASS。追加分: DeviceInfo の実フィクスチャ解析と
+構築往復、DialRetry の遅延リスナ/諦め、Claim のバインド競合
+エラー。Claim のラウンドトリップ 2 件はこの VM の未接続 UDP
+sendto EPERM で SKIP (従来と同じ制約; LAN 内のマシン で実行可能)。
+実機での再試行は未実施 (LAN 内のマシン からの probe で確認予定)。
