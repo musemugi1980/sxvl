@@ -41,11 +41,14 @@
 --   Type-1 EXEC responses carry "OK" in the record and the value 3
 --   at +0x06 (type 3: value 3 at +0x04, empty record).
 --   The USB session itself runs on TCP 19540 (second protocol
---   below): 22-byte control requests {type 1, seq, flag 1, const
---   0x0500, const 0x0201, setup length 8, setup packet with
---   big-endian wValue/wIndex and zeroed wLength, real wLength
---   u16be at +0x14} and responses {type 1, seq echo, 0, 0, data
---   length u16be, data in genuine USB byte order}.
+--   below): 22-byte control requests {type 1, seq, flag 1,
+--   {device address, endpoint 0} (0x0500 for dev-001/005/0),
+--   const 0x0201, setup length 8, setup packet with big-endian
+--   wValue/wIndex and zeroed wLength, real wLength u16be at
+--   +0x14} and responses {type echo, seq echo, 0, 0, data
+--   length u16be, data in genuine USB byte order}. Bulk and
+--   interrupt transfers use an 18-byte header on the same
+--   connection (see ../capture/BULK_FINDINGS.md).
 --
 -- NOTE: this VM has no lua/luac, so this file is syntax-checked by
 -- eye only. Verify on the first Wireshark run.
@@ -221,35 +224,64 @@ function p_sxuptp.dissector(buf, pinfo, tree)
     end
 end
 
--- TCP 19540: the SXUPTP session's control-transfer framing.
--- Decoded per segment; TCP stream reassembly/desegmentation is
--- left to Wireshark's TCP layer preferences, so a frame split
--- across segments will decode partially. Requests are 22 bytes
--- (flag word +0x04 = 1); responses are a 10-byte header plus data
--- (flag = 0, data length at +0x08).
+-- TCP 19540: the SXUPTP session framing (control, bulk and
+-- interrupt transfers; see ../capture/CONNECT_FINDINGS.md §6 and
+-- ../capture/BULK_FINDINGS.md). Decoded per segment; TCP stream
+-- reassembly/desegmentation is left to Wireshark's TCP layer
+-- preferences, so a frame split across segments will decode
+-- partially.
+--
+-- Type word: base 1 = control, 2 = interrupt, 3 = bulk;
+-- 0x8000 = OUT (host to device), 0x4000 = cancel (reuses the
+-- target request's seq, length field zeroed, no response).
+-- Requests (flag word +0x04 = 1):
+--   common: +0x06 {device address, endpoint address},
+--           +0x08 const 0x0201.
+--   control (22 bytes): +0x0a setup length 8, +0x0c setup packet
+--           (wValue/wIndex big-endian, wLength zeroed), +0x14
+--           real wLength; OUT transfers append wLength data bytes.
+--   bulk/interrupt (18 bytes): +0x0a word (bulk 0x8200,
+--           interrupt 0x8040, uninterpreted), +0x0c param (bulk
+--           0, interrupt 1, uninterpreted), +0x0e u32be transfer
+--           length; bulk OUT appends that many data bytes.
+-- Responses (flag = 0): 10-byte header {type echo, seq echo, 0,
+-- 0, data length u16be at +0x08} + data in genuine USB order.
 local p_sxuptp_tcp = Proto("sxuptp_tcp", "SXUPTP Session (TCP)")
 
-local f_ttype   = ProtoField.uint16("sxuptp_tcp.type", "Type", base.DEC)
+local f_ttype   = ProtoField.uint16("sxuptp_tcp.type", "Type", base.HEX)
 local f_tseq    = ProtoField.uint16("sxuptp_tcp.seq", "Seq", base.DEC)
 local f_tflag   = ProtoField.uint16("sxuptp_tcp.flag", "Flag (+0x04: 1=request, 0=response)", base.DEC)
-local f_tword6  = ProtoField.uint16("sxuptp_tcp.word6", "Word +0x06 (request const 0x0500, uninterpreted)", base.HEX)
+local f_tword6  = ProtoField.uint16("sxuptp_tcp.word6", "Word +0x06 (request: {device addr, endpoint addr} / response: 0)", base.HEX)
 local f_tword8  = ProtoField.uint16("sxuptp_tcp.word8", "Word +0x08 (request const 0x0201 / response data length)", base.HEX)
 local f_tsetupl = ProtoField.uint16("sxuptp_tcp.setuplen", "Setup length (+0x0a)", base.DEC)
 local f_tsetup  = ProtoField.bytes("sxuptp_tcp.setup", "USB setup packet (wValue/wIndex big-endian, wLength zeroed)")
 local f_twlen   = ProtoField.uint16("sxuptp_tcp.wlength", "Real wLength (+0x14)", base.DEC)
+local f_txworda = ProtoField.uint16("sxuptp_tcp.xferworda", "Xfer word +0x0a (bulk 0x8200 / interrupt 0x8040, uninterpreted)", base.HEX)
+local f_txparam = ProtoField.uint16("sxuptp_tcp.xferparam", "Xfer param +0x0c (bulk 0 / interrupt 1, uninterpreted)", base.DEC)
+local f_txlen   = ProtoField.uint32("sxuptp_tcp.xferlen", "Transfer length (+0x0e)", base.DEC)
 local f_tdata   = ProtoField.bytes("sxuptp_tcp.data", "Data (genuine USB byte order)")
 
 p_sxuptp_tcp.fields = { f_ttype, f_tseq, f_tflag, f_tword6, f_tword8,
-                        f_tsetupl, f_tsetup, f_twlen, f_tdata }
+                        f_tsetupl, f_tsetup, f_twlen,
+                        f_txworda, f_txparam, f_txlen, f_tdata }
+
+local tcp_type_names = {
+    [0x0001] = "Control IN", [0x8001] = "Control OUT",
+    [0x0002] = "Interrupt IN", [0x4002] = "Interrupt cancel",
+    [0x0003] = "Bulk IN", [0x8003] = "Bulk OUT",
+    [0x4003] = "Bulk cancel",
+}
 
 function p_sxuptp_tcp.dissector(buf, pinfo, tree)
     local len = buf:len()
     if len < 10 then return end
-    if buf(0, 2):uint() ~= 1 then return end
+    local typ = buf(0, 2):uint()
+    if not tcp_type_names[typ] then return end
 
     pinfo.cols.protocol = "SXUPTP-TCP"
     local flag = buf(4, 2):uint()
-    pinfo.cols.info = (flag == 1) and "Control request" or "Control response"
+    pinfo.cols.info = tcp_type_names[typ]
+        .. ((flag == 1) and " request" or " response")
 
     local subtree = tree:add(p_sxuptp_tcp, buf(), "SXUPTP Session (TCP)")
     subtree:add(f_ttype, buf(0, 2))
@@ -257,12 +289,32 @@ function p_sxuptp_tcp.dissector(buf, pinfo, tree)
     subtree:add(f_tflag, buf(4, 2))
     subtree:add(f_tword6, buf(6, 2))
     subtree:add(f_tword8, buf(8, 2))
-    if flag == 1 and len >= 22 then
-        subtree:add(f_tsetupl, buf(10, 2))
-        subtree:add(f_tsetup, buf(12, 8))
-        subtree:add(f_twlen, buf(20, 2))
-    elseif flag == 0 and len > 10 then
-        subtree:add(f_tdata, buf(10, len - 10))
+    if flag ~= 1 then
+        -- Response: data follows the 10-byte header.
+        if len > 10 then
+            subtree:add(f_tdata, buf(10, len - 10))
+        end
+    elseif typ == 0x0001 or typ == 0x8001 then
+        -- Control request: 22-byte frame (+ OUT data for 0x8001).
+        if len >= 22 then
+            subtree:add(f_tsetupl, buf(10, 2))
+            subtree:add(f_tsetup, buf(12, 8))
+            subtree:add(f_twlen, buf(20, 2))
+            if typ == 0x8001 and len > 22 then
+                subtree:add(f_tdata, buf(22, len - 22))
+            end
+        end
+    else
+        -- Bulk/interrupt request or cancel: 18-byte header
+        -- (+ data for bulk OUT).
+        if len >= 18 then
+            subtree:add(f_txworda, buf(10, 2))
+            subtree:add(f_txparam, buf(12, 2))
+            subtree:add(f_txlen, buf(14, 4))
+            if typ == 0x8003 and len > 18 then
+                subtree:add(f_tdata, buf(18, len - 18))
+            end
+        end
     end
 end
 
