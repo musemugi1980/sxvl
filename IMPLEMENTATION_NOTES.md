@@ -188,7 +188,9 @@ sxvl-discover --tail-hex <最大84バイトのhex>
   DLL の checksum (関数 0x10002e50) はクライアント内部の dedup 用
   ハッシュであり、応答の完全性検証ではない、という前提に改めた。
 - 実バイト [2] に対して計算すると **0x03ee** になる (テストで
-  固定)。dedup は従来どおりこの値 + Raw 一致で行う。
+  固定。リポジトリ内の fixture は IP/MAC をドキュメント用アドレスに
+  置換済みで、この値は置換後の fixture に対するもの)。
+  dedup は従来どおりこの値 + Raw 一致で行う。
   コード・CLI 表示とも「client-local dedup hash」と明記した。
 
 ### FINDINGS.md 記載との差異 (実バイト再計数による訂正)

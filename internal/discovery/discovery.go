@@ -115,8 +115,9 @@ func BuildRequest(cookie uint16, tail []byte) ([]byte, error) {
 // This is a client-local deduplication hash, NOT a wire field: the
 // real 164-byte response contains no checksum (all bytes outside the
 // documented fields are zero), so it cannot be checked against the
-// datagram. Over the captured WN-G300TVGR response (events.txt [2])
-// it yields 0x03ee.
+// datagram. Over the WN-G300TVGR response fixture in this repository
+// (events.txt [2], with its IP/MAC replaced by documentation-range
+// values) it yields 0x03ee.
 func Checksum(resp []byte) (uint16, error) {
 	if len(resp) < 0x3e {
 		return 0, fmt.Errorf("%w: need at least %#x bytes, got %d", ErrShortResponse, 0x3e, len(resp))

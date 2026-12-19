@@ -92,9 +92,10 @@ func TestChecksumTruncatesTo16Bits(t *testing.T) {
 	}
 }
 
-// TestChecksumRealResponse: over the captured WN-G300TVGR response
-// the DLL checksum is 0x03ee. It is a client-local dedup hash; the
-// datagram itself carries no checksum field to verify it against
+// TestChecksumRealResponse: over the WN-G300TVGR response fixture
+// (IP/MAC replaced by documentation-range values) the DLL checksum
+// is 0x03ee. It is a client-local dedup hash; the datagram itself
+// carries no checksum field to verify it against
 // (all bytes outside the documented fields are zero).
 func TestChecksumRealResponse(t *testing.T) {
 	resp := mustHex(realDiscoveryResponseHex)
